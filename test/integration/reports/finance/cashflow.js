@@ -1,4 +1,3 @@
-/* global */
 const RenderingTests = require('../rendering');
 
 const target = '/reports/finance/cashflow';
