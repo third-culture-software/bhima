@@ -11,6 +11,8 @@
  */
 const debug = require('debug')('bhima:reports:cashflow');
 
+const { escapeId } = require('mysql2/promise');
+
 const db = require('../../../../lib/db');
 const util = require('../../../../lib/util');
 const Fiscal = require('../../fiscal');
@@ -361,8 +363,8 @@ async function report(req, res) {
   // build periods string for query
   const periodParams = [];
   const periodString = data.periods.length ? data.periods.map(periodId => {
-    periodParams.push(periodId, periodId);
-    return `SUM(IF(source.period_id = ?, source.balance, 0)) AS "?"`;
+    periodParams.push(periodId);
+    return `SUM(IF(source.period_id = ?, source.balance, 0)) AS ${escapeId(periodId)}`;
   }).join(',') : '"NO_PERIOD" AS period';
 
   const query = `
