@@ -6,6 +6,8 @@ const gulpLess = require('gulp-less');
 const concat = require('gulp-concat');
 const {deleteAsync}= require('del');
 const { default: rev } = require('gulp-rev');
+const defaultPreset = require('cssnano/presets/default');
+
 
 const {
   src, dest, series, watch,
@@ -56,7 +58,7 @@ const cleanCSS = () => deleteAsync([`${CLIENT_FOLDER}/css/bhima`]);
 function compileCSSForProduction() {
   return src(CSS_PATHS)
     .pipe(concat('css/bhima.min.css'))
-    .pipe(postcss([cssnano({ zindex : false })]))
+    .pipe(postcss([ cssnano({ preset: defaultPreset }) ]))
     .pipe(rev())
     .pipe(dest(CLIENT_FOLDER))
     .pipe(rev.manifest('rev-manifest-css.json'))
@@ -90,7 +92,7 @@ const compileCSS = isProduction
 function compileLess() {
   return src(LESS_PATH)
     .pipe(gulpLess(LESS_CONFIG))
-    .pipe(gulpif(isProduction, postcss([cssnano({ zindex : false })])))
+    .pipe(gulpif(isProduction, postcss([ cssnano({ preset: defaultPreset }) ])))
     .pipe(dest(`${CLIENT_FOLDER}/css`));
 }
 
