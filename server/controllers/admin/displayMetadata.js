@@ -1,14 +1,18 @@
 /**
-* DISPLAY METADATA Controller
-*
-* This controller exposes an API to the client for reading and writing DISPLAY METADATA
-*/
+ * DISPLAY METADATA Controller
+ *
+ * This controller exposes an API to the client for reading and writing DISPLAY METADATA
+ */
 const moment = require('moment');
 const FilterParser = require('../../lib/filter');
 const db = require('../../lib/db');
 
 let surveyFormElement = [];
 
+/**
+ *
+ * @param params
+ */
 function lookupData(params) {
   if (typeof params.changes === 'string') {
     params.changes = JSON.parse(params.changes);
@@ -74,33 +78,40 @@ function lookupData(params) {
       const paramsMultipleChoiceLength = Object.keys(paramsMultipleChoice).length;
 
       const havingCondition = (parametersLength || paramDateFromLength || paramsMultipleChoiceLength) ? 'HAVING ' : '';
+      ///
 
-      if (parametersLength) {
-        let indexA = parametersLength;
+      // these parameters are used to determine how to filter the survey data
+      // based on the type of survey form element
+      const exactMatchTypes = new Set(['1', '3', '4', '9']);
+      const partialMatchTypes = new Set(['2', '7', '10']);
 
-        Object.keys(findParameters).forEach((key) => {
-          indexA--;
-          const andCondition = (indexA > 0) ? `AND` : ``;
+      const elementsByName = new Map(
+        surveyFormElement.map(element => [element.surveyName, element]),
+      );
 
-          surveyFormElement.forEach(element => {
-            if (key === element.surveyName) {
-              if (element.type === '1' || element.type === '9') {
-                filterCondition += ` ${element.surveyName} = ${db.escape(findParameters[key])} ${andCondition}`;
-              } else if (
-                element.type === '2' || element.type === '7' || element.type === '10') {
-                const checkIfApostrophes = findParameters[key].indexOf('\'');
-                if (checkIfApostrophes !== (-1)) {
-                  // This is a hack to avoid apostrophes in the search parameter
-                  findParameters[key] = findParameters[key].replace(`'`, `''`);
-                }
+      const conditions = Object.entries(findParameters)
+        // ensure we are only using conditions that match the survey form elements.
+        .filter(([key, value]) => {
+          return value !== undefined && value !== null
+            && elementsByName.has(key);
+        })
+        .map(([key, value]) => {
+          const element = elementsByName.get(key);
+          const column = element.surveyName;
 
-                filterCondition += ` ${element.surveyName} LIKE ${db.escape('%'+findParameters[key]+'%')} ${andCondition}`;
-              } else if (element.type === '3' || element.type === '4') {
-                filterCondition += ` ${element.surveyName} = ${db.escape(findParameters[key])} ${andCondition}`;
-              }
-            }
-          });
-        });
+          if (exactMatchTypes.has(element.type)) {
+            return `${db.escapeId(column)} = ${db.escape(value)}`;
+          }
+
+          if (partialMatchTypes.has(element.type)) {
+            return `${db.escapeId(column)} LIKE ${db.escape(`%${value}%`)}`;
+          }
+
+          return null;
+        }).filter(Boolean);
+
+      if (conditions.length) {
+        filterCondition += ` ${conditions.join(' AND ')}`;
       }
 
       if (paramDateFromLength) {
@@ -260,6 +271,11 @@ function lookupData(params) {
 
 }
 
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function list(req, res) {
   const params = req.query;
 
@@ -268,6 +284,11 @@ async function list(req, res) {
 }
 
 // DELETE /display_metadata/:uuid
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function remove(req, res) {
   const sql = `UPDATE survey_data SET is_deleted = 1 WHERE uuid = ?;`;
 
