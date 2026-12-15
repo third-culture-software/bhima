@@ -6,8 +6,9 @@ const PeriodService = require('../../../../lib/period');
 const Exchange = require('../../../finance/exchange');
 
 /**
- * @method stockSheetReport
- *
+ * @param req
+ * @param res
+ * @function stockSheetReport
  * @description
  * This method builds the stock sheet report as either a JSON, PDF, or HTML
  * file to be sent to the client.

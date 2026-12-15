@@ -45,7 +45,7 @@ function NavigationController($location, $rootScope, Tree, AppCache, Notify, $tr
         $ctrl.units = units;
 
         calculateUnitIndex($ctrl.units);
-        expandInitialUnits($ctrl.units);
+        expandInitialUnits();
 
         const currentStateName = $state.$current.name;
         const currentStateUrl = $state.href(currentStateName);
