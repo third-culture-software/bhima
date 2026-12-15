@@ -41,14 +41,12 @@ function translateConfig($translateProvider) {
  * @param tmhDynamicLocaleProvider
  */
 function localeConfig(tmhDynamicLocaleProvider) {
-  // TODO Hardcoded default translation/ localisation
   tmhDynamicLocaleProvider.localeLocationPattern('/i18n/locale/angular-locale_{{locale}}.js');
   tmhDynamicLocaleProvider.defaultLocale('fr-be');
 }
 
-// redirect to login if not signed in.
 /**
- *
+ * @description redirect to login if not signed in.
  * @param $state
  * @param SessionService
  * @param amMoment
@@ -82,7 +80,7 @@ function startupConfig(
     // if the user is not logged in and trying to access any other state, deny
     // the attempt with a message that their session expired and redirect them
     // to the login page.
-    } if (!isAuthenticated && !isLoginState && !isInstallState) {
+    } else if (!isAuthenticated && !isLoginState && !isInstallState) {
       return stateService.target('login');
 
       // if user is logged in and trying to access install keep the user in
@@ -102,7 +100,7 @@ function startupConfig(
           return true;
         });
 
-      // NEW: don't let anyone reach the login page unless the application
+      // Don't let anyone reach the login page unless the application
       // has actually been installed - send them to the install wizard instead.
     } if (!isAuthenticated && isLoginState) {
 
@@ -137,13 +135,11 @@ function startupConfig(
 
   });
 
-  // TODO Hardcoded default translation/ localisation
   amMoment.changeLocale('fr');
 }
 
-// set the proper key prefix
 /**
- *
+ * @description  set the proper key prefix
  * @param $localStorageProvider
  */
 function localStorageConfig($localStorageProvider) {
