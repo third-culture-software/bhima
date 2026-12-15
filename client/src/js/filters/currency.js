@@ -190,7 +190,7 @@ function CurrencyFilter(CurrencyFormat, Session, $translate) {
       }
     } else if (fractionSize > 0 && number < 1) {
       formattedText = number.toFixed(fractionSize);
-      number = parseFloat(formattedText);
+      parseFloat(formattedText);
     }
 
     parts.push(isNegative ? pattern.negPre : pattern.posPre,

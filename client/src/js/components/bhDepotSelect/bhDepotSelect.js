@@ -64,7 +64,7 @@ function DepotSelectController(Depots, Notify) {
     $ctrl.$loading = true;
 
     const options = {
-      text : (text || '').toLowerCase(),
+      text : text.toLowerCase(),
       exception : $ctrl.exception, // TODO(@jniles) - ensure that this is a UUID, not an object
     };
 

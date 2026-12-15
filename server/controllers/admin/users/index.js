@@ -186,7 +186,7 @@ async function create(req, res) {
     (?, ?, ?, ?);
   `;
 
-  if (!data.password || data.password === '') {
+  if (!data.password) {
     throw new BadRequest('Invalid password.  Password cannot be empty.', 'ERRORS.INVALID_PASSWORD');
   }
 

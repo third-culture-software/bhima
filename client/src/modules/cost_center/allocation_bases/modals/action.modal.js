@@ -70,7 +70,7 @@ function CCAllocationBasisModalController(
    */
   function loadAllocationBasis() {
     return AllocationBasis.read(null, { cost_center_id : vm.costCenterId })
-      .then(result => {
+      .then((result = []) => {
         // Process the labels
         result.forEach(item => {
           item.label = $translate.instant(item.name);
@@ -78,7 +78,8 @@ function CCAllocationBasisModalController(
             item.label += ` (${$translate.instant(item.units)})`;
           }
         });
-        vm.allocationBases = result || {};
+
+        vm.allocationBases = result;
       });
   }
 

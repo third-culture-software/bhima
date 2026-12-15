@@ -53,7 +53,7 @@ function PatientFinancialActivityCtrl(Patients, moment, Session, Constants, $q) 
         // indicate that the patient does not have a financial history
         $ctrl.noFinancialHistory = financialData.transactions.length === 0;
 
-        $ctrl.status = calculateFinancialStatus(financialData.transactions, financialData.aggregates);
+        $ctrl.status = calculateFinancialStatus(financialData.aggregates);
         $ctrl.groups = groupFinancialRecords(financialData.transactions);
 
         $ctrl.hasWarnings = (
@@ -86,12 +86,11 @@ function PatientFinancialActivityCtrl(Patients, moment, Session, Constants, $q) 
   };
 
   /**
-   * @param transactions
-   * @param totals
    * @function calculateFinancialStatus
-   * @description
+   * @param totals
+   * @description Displays a nice summary of the patient's financial status based on the totals
    */
-  function calculateFinancialStatus(transactions, totals) {
+  function calculateFinancialStatus(totals) {
     const hasExcessiveDebt = (totals.balance >= EXCESSIVE_DEBT_LIMIT);
     const hasDebtorBalance = (totals.balance > 0);
     const hasCreditorBalance = (totals.balance < 0);

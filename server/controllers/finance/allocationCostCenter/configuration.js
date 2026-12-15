@@ -1,14 +1,19 @@
 /**
-* Distribution Cost Center Configuration
-*
-* The configuration function first looks for accounts belonging to account references belonging to auxiliary
-* cost centers, then finds all existing transactions in the ledger
-* related to the accounts found at the end of the distributed
-*/
+ * Distribution Cost Center Configuration
+ *
+ * The configuration function first looks for accounts belonging to account references belonging to auxiliary
+ * cost centers, then finds all existing transactions in the ledger
+ * related to the accounts found at the end of the distributed
+ */
 const referenceAccount = require('./referenceAccount');
 const generalLedger = require('../generalLedger');
 const fiscal = require('../fiscal');
 
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function configuration(req, res) {
   const { query } = req;
   const params = {
@@ -16,10 +21,9 @@ async function configuration(req, res) {
     cost_center_id : query.cost_center_id,
   };
 
-  const accounts = await referenceAccount.auxilliary(params);
+  const refAccounts = await referenceAccount.auxiliary(params);
 
-  const refAccounts = accounts;
-  const accountsId = accounts.map(account => account.account_id);
+  const accountsId = refAccounts.map(account => account.account_id);
 
   if (accountsId.length === 0) {
     res.status(200).json([]);
