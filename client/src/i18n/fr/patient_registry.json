@@ -1,9 +1,20 @@
 {
   "PATIENT_REGISTRY": {
     "CARD": "Carte",
+    "CONFIRM_HIDE_PATIENT": "Voulez-vous vraiment cacher ce patient ?",
+    "CONFIRM_UNHIDE_PATIENT": "Voulez-vous vraiment afficher ce patient masqué ?",
     "DAY": "jour",
     "DAYS": "jours",
+    "HIDDEN": "Patient masqué",
     "INVOICES": "Les Factures",
+    "OPTIONS" : {
+      "EXCLUDE_HIDDEN": "Exclure les patients cachés",
+      "INCLUDE_HIDDEN": "Inclure les patients cachés",
+      "ONLY_HIDDEN": "Inclure uniquement les patients cachés",
+      "SHOW_HIDDEN": "Afficher les patients cachés"
+    },
+    "PATIENT_HIDDEN": "Cacher le patient",
+    "PATIENT_UNHIDE": "Afficher le patient",
     "VOUCHERS": "Les Bordereaux",
     "STOCK_MOVEMENTS": "Les Mouvements de Stock",
     "INVOICE": "La facture",

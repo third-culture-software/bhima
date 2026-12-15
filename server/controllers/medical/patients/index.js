@@ -212,7 +212,7 @@ async function lookupPatient(patientUuid) {
       dg.account_id, BUID(dg.price_list_uuid) AS price_list_uuid, dg.is_convention,
       BUID(dg.uuid) as debtor_group_uuid, dg.locked, dg.name as debtor_group_name, u.username,
       u.display_name AS userName, a.number, proj.name, p.health_zone, p.health_area, BUID(emp.uuid) AS employee_uuid,
-      emp.locked
+      emp.locked, p.hidden
     FROM patient AS p
       JOIN project AS proj ON p.project_id = proj.id
       JOIN debtor AS d ON p.debtor_uuid = d.uuid
@@ -329,7 +329,7 @@ function lookupByDebtorUuid(debtorUuid) {
       proj.name AS proj_name, p.father_name, p.mother_name, p.religion, p.marital_status, p.profession,
       p.employer, p.spouse, p.spouse_profession, p.spouse_employer, p.notes, p.avatar, proj.abbr, d.text,
       dg.account_id, BUID(dg.price_list_uuid) AS price_list_uuid, dg.is_convention, BUID(dg.uuid) as debtor_group_uuid,
-      dg.locked, dg.name as debtor_group_name, u.username, a.number
+      dg.locked, dg.name as debtor_group_name, u.username, a.number, p.hidden
     FROM patient AS p
     JOIN project AS proj JOIN debtor AS d JOIN debtor_group AS dg JOIN user AS u JOIN account AS a JOIN uuid_map AS em
       ON p.debtor_uuid = d.uuid AND d.group_uuid = dg.uuid
@@ -731,6 +731,11 @@ async function findBestNameMatches(req, res) {
  * @returns {Promise} - the result of the promise query on the database.
  */
 function find(options) {
+  const hiddenPatient = parseInt(options.hidden_patient, 10);
+
+  if (hiddenPatient === 2) {
+    delete options.hidden_patient;
+  }
 
   // ensure expected options are parsed appropriately as binary
   db.convert(options, [
@@ -770,6 +775,7 @@ function find(options) {
   filters.equals('debtor_group_uuid', 'group_uuid', 'd');
   filters.equals('sex');
   filters.equals('hospital_no');
+  filters.equals('hidden_patient', 'hidden');
   filters.equals('user_id');
   filters.equals('reference', 'short_name', 'em');
 
@@ -809,7 +815,7 @@ function patientEntityQuery(detailed) {
       p.sex, p.dob, p.dob_unknown_date, p.registration_date, BUID(d.group_uuid) as debtor_group_uuid, p.hospital_no,
       p.health_zone, p.health_area, u.display_name as userName, originVillage.name as originVillageName, dg.color,
       originSector.name as originSectorName, dg.name AS debtorGroupName, proj.name AS project_name, p.created_at,
-      originProvince.name as originProvinceName ${detailedColumns}
+      originProvince.name as originProvinceName ${detailedColumns}, p.hidden
     FROM patient AS p
       JOIN project AS proj ON p.project_id = proj.id
       JOIN debtor AS d ON p.debtor_uuid = d.uuid
