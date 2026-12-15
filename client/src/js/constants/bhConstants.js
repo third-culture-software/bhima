@@ -165,7 +165,7 @@ function constantConfig() {
     },
     identifiers : {
       PATIENT : {
-        key   : 'PA', 
+        key   : 'PA',
         table : 'patient',
       },
     },
