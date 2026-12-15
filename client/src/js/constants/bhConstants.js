@@ -165,7 +165,7 @@ function constantConfig() {
     },
     identifiers : {
       PATIENT : {
-        key   : 'PA',
+        key   : 'PA', 
         table : 'patient',
       },
     },
@@ -174,6 +174,9 @@ function constantConfig() {
       { key : 'includeEmptyLot', label : 'STOCK.INCLUDE_EMPTY_LOTS', valueFilter : 'boolean' },
       { key : 'showPendingTransfers', label : 'STOCK.INCLUDE_PENDING_TRANSFERT', valueFilter : 'boolean' },
       { key : 'hidden', label : 'LOTS.SHOW_HIDDEN', valueFilter : 'boolean' },
+      {
+        key : 'hidden_patient', label : 'PATIENT_REGISTRY.HIDDEN', valueFilter : 'boolean',
+      },
       { key : 'locked', label : 'LOTS.SHOW_LOCKED', valueFilter : 'boolean' },
       { key : 'date_created', label : 'FORM.LABELS.DATE_CREATED', valueFilter : 'translate' },
       {
