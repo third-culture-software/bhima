@@ -1,10 +1,21 @@
 {
   "PATIENT_REGISTRY": {
     "CARD": "Card",
+    "CONFIRM_HIDE_PATIENT": "Do you really want to hide this patient ?",
+    "CONFIRM_UNHIDE_PATIENT": "Do you want to unhide this patient ?",
     "DAY": "day",
     "DAYS": "days",
+    "HIDDEN": "Hidden patient",
     "INVOICES": "View Invoices",
+    "PATIENT_HIDDEN": "Hide Patient",
+    "PATIENT_UNHIDE": "Unhide Patient ",
     "INVOICE": "Invoice",
+    "OPTIONS" : {
+      "EXCLUDE_HIDDEN": "Exclude hidden patients",
+      "INCLUDE_HIDDEN": "Include hidden patients",
+      "ONLY_HIDDEN": "Include hidden patients only",
+      "SHOW_HIDDEN": "Show hidden patients"
+    },
     "VOUCHERS": "View Vouchers",
     "STOCK_MOVEMENTS": "View Stock Movements",
     "MONTH": "month",

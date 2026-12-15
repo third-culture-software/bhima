@@ -16,6 +16,15 @@
     </h5>
 
     <hr />
+    {{#if patient.hidden}}
+      <div class="row">
+        <div class="text-center" style="position: absolute; border: 5px solid red; -webkit-transform: rotate(10deg); transform: rotate(10deg); left: 35%; top: 50px;">
+          <span style="font-size: 24px; color: red;">
+            {{translate 'PATIENT_REGISTRY.HIDDEN'}}
+          </span>
+        </div>
+      </div>
+    {{/if}}
 
     <!-- left side is patient information -->
     <div class="col-xs-7">
