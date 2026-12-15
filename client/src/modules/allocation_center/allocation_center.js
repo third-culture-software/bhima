@@ -151,7 +151,7 @@ function DistributionCenterController(DistributionCenters, Notify, uiGridConstan
           DistributionCenters.filters.replaceFilters(changes);
           DistributionCenters.cacheFilters();
           vm.latestViewFilters = DistributionCenters.filters.formatView();
-          loadDistributionCenters(DistributionCenters.filters.formatHTTP(true));
+          load(DistributionCenters.filters.formatHTTP(true));
         }
       });
   }
@@ -193,7 +193,7 @@ function DistributionCenterController(DistributionCenters, Notify, uiGridConstan
         if (changes) {
           DistributionCenters.cacheFilters();
           vm.latestViewFilters = DistributionCenters.filters.formatView();
-          loadDistributionCenters(DistributionCenters.filters.formatHTTP(true));
+          load(DistributionCenters.filters.formatHTTP(true));
         }
       });
   }
@@ -227,7 +227,7 @@ function DistributionCenterController(DistributionCenters, Notify, uiGridConstan
             if (changes) {
               DistributionCenters.cacheFilters();
               vm.latestViewFilters = DistributionCenters.filters.formatView();
-              loadDistributionCenters(DistributionCenters.filters.formatHTTP(true));
+              load(DistributionCenters.filters.formatHTTP(true));
             }
           });
 
@@ -320,7 +320,7 @@ function DistributionCenterController(DistributionCenters, Notify, uiGridConstan
   /**
    *
    */
-  function loadDistributionCenters() {
+  function setup() {
     if ($state.params.filters.length) {
       DistributionCenters.filters.replaceFiltersFromState($state.params.filters);
       DistributionCenters.cacheFilters();
@@ -336,5 +336,5 @@ function DistributionCenterController(DistributionCenters, Notify, uiGridConstan
     }
   }
 
-  loadDistributionCenters();
+  setup();
 }
