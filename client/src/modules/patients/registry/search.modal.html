@@ -132,6 +132,12 @@
             on-select-callback="$ctrl.onSelectPeriod(period)">
           </bh-period-select>
 
+          <bh-patient-hidden-filter
+            name="hidden_patient"
+            value="$ctrl.defaultQueries.hidden_patient"
+            on-change-callback="$ctrl.setIncludeHiddenPatient(value)">
+          </bh-patient-hidden-filter>
+
           <div class="form-group" ng-class="{ 'has-error' : ModalForm.limit.$invalid }">
             <label class="control-label" translate>FORM.LABELS.LIMIT</label>
             <input name="limit" type="number" min="0" bh-integer bh-max-integer class="form-control" ng-model="$ctrl.defaultQueries.limit" ng-change="$ctrl.onSelectLimit($ctrl.defaultQueries.limit)">

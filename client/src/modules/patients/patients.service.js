@@ -34,7 +34,7 @@ PatientService.$inject = [
  */
 function PatientService(
   Session, $uibModal, Documents, Visits, Filters, AppCache, Periods, Api,
-  $httpParamSerializer, Languages, bhConstants, HttpCache,
+  $httpParamSerializer, Languages, bhConstants, HttpCache, Modal,
 ) {
   const baseUrl = '/patients/';
   const service = new Api(baseUrl);
@@ -66,6 +66,7 @@ function PatientService(
   service.download = download;
   service.openReturningPatientModal = openReturningPatientModal;
   service.openFindDuplicatePatientsModal = openFindDuplicatePatientsModal;
+  service.openHiddenPatientModal = openHiddenPatientModal;
 
   /**
    * @function merge
@@ -329,6 +330,11 @@ function PatientService(
     if (assignedKeys.indexOf('limit') === -1) {
       patientFilters.assignFilter('limit', 100);
     }
+
+    // assign default hidden filter
+    if (assignedKeys.indexOf('hidden_patient') === -1) {
+      patientFilters.assignFilter('hidden_patient', 0);
+    }
   }
 
   service.removeFilter = function removeFilter(key) {
@@ -418,6 +424,23 @@ function PatientService(
       animation : false,
       size : 'lg',
     }).result;
+  }
+
+  // open a dialog box to Hidden Patient
+  /**
+   *
+   * @param invoice
+   */
+  function openHiddenPatientModal(patient) {
+    return $uibModal.open({
+      templateUrl : 'modules/patients/registry/modals/hiddenPatient.modal.html',
+      resolve : { data : { patient } },
+      size : 'md',
+      animation : true,
+      keyboard  : false,
+      backdrop : 'static',
+      controller : 'ModalHiddenPatientController as ModalCtrl',
+    }, true).result;
   }
 
   return service;
