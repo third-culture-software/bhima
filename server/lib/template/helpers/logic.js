@@ -2,6 +2,12 @@ const fs = require('fs');
 const util = require('../../util');
 
 // test equality
+/**
+ *
+ * @param a
+ * @param b
+ * @param options
+ */
 function equal(a, b, options) {
   if (a === b) {
     return options.fn(this);
@@ -10,6 +16,12 @@ function equal(a, b, options) {
 }
 
 // great than
+/**
+ *
+ * @param a
+ * @param b
+ * @param options
+ */
 function gt(a, b, options) {
   if (a >= b) {
     return options.fn(this);
@@ -18,6 +30,13 @@ function gt(a, b, options) {
 }
 
 // between
+/**
+ *
+ * @param a
+ * @param b
+ * @param c
+ * @param options
+ */
 function between(a, b, c, options) {
   if (a >= b && a <= c) {
     return options.fn(this);
@@ -26,6 +45,12 @@ function between(a, b, c, options) {
 }
 
 // less than
+/**
+ *
+ * @param a
+ * @param b
+ * @param options
+ */
 function lt(a, b, options) {
   if (a < b) {
     return options.fn(this);
@@ -33,12 +58,23 @@ function lt(a, b, options) {
   return options.inverse(this);
 }
 
+/**
+ *
+ * @param val
+ * @param symbol
+ */
 function ignoreNan(val, symbol) {
   const isNumber = (val >= 0 || val < 0);
   return isNumber ? `${util.roundDecimal(val, 2)} ${symbol}` : '';
 }
 
 // test inequality
+/**
+ *
+ * @param a
+ * @param b
+ * @param options
+ */
 function inequal(a, b, options) {
   if (a !== b) {
     return options.fn(this);
@@ -47,12 +83,18 @@ function inequal(a, b, options) {
 }
 
 // test File Exit
+/**
+ *
+ * @param a
+ * @param b
+ * @param options
+ */
 function fileExist(a, b, options) {
   try {
     fs.statSync(`${a}${b}`);
     return options.fn(this);
 
-  } catch (err) {
+  } catch {
     return options.inverse(this);
   }
 }

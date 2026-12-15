@@ -26,13 +26,14 @@ exports.lookupVillage = lookupVillage;
  *
  * Query Parameters:
  *  ?sector={uuid}
- *
- * @method villages
- * @return {Array} an array of (uuid, name)
+ * @param req
+ * @param res
+ * @function villages
+ * @returns {Array} an array of (uuid, name)
  */
 exports.villages = async function villages(req, res) {
 
-  let sql = '';
+  let sql;
   if (req.query.detailed === '1') {
     sql = `
       SELECT BUID(v.uuid) as uuid, v.name, v.longitude, v.latitude,
@@ -67,9 +68,10 @@ exports.villages = async function villages(req, res) {
  *
  * Query Parameters:
  *  ?province={uuid}
- *
- * @method sectors
- * @return {Array} an array of (uuid, name)
+ * @param req
+ * @param res
+ * @function sectors
+ * @returns {Array} an array of (uuid, name)
  */
 exports.sectors = async function sectors(req, res) {
   let sql;
@@ -103,9 +105,10 @@ exports.sectors = async function sectors(req, res) {
  *
  * Query Parameters:
  *  ?country={uuid}
- *
- * @method provinces
- * @return {Array} an array of (uuid, name)
+ * @param req
+ * @param res
+ * @function provinces
+ * @returns {Array} an array of (uuid, name)
  */
 exports.provinces = async function provinces(req, res) {
   let sql;
@@ -141,9 +144,10 @@ exports.provinces = async function provinces(req, res) {
  * GET /locations/countries
  *
  * This method lists all the countries in the database.
- *
- * @method countries
- * @return {array} an array of (uuid, name)
+ * @param req
+ * @param res
+ * @function countries
+ * @returns {Array} an array of (uuid, name)
  */
 exports.countries = async function countries(req, res) {
   const sql = `
@@ -157,6 +161,10 @@ exports.countries = async function countries(req, res) {
   res.status(200).json(data);
 };
 
+/**
+ *
+ * @param uid
+ */
 function lookupVillage(uid) {
   // convert hex uuid into binary
   const bid = db.bid(uid);
@@ -174,6 +182,10 @@ function lookupVillage(uid) {
   return db.one(sql, [bid]);
 }
 
+/**
+ *
+ * @param uid
+ */
 function lookupSector(uid) {
   // convert hex to binary
   const bid = db.bid(uid);
@@ -188,6 +200,10 @@ function lookupSector(uid) {
   return db.one(sql, [bid]);
 }
 
+/**
+ *
+ * @param uid
+ */
 function lookupProvince(uid) {
   const bid = db.bid(uid);
 
@@ -199,6 +215,10 @@ function lookupProvince(uid) {
   return db.one(sql, [bid]);
 }
 
+/**
+ *
+ * @param uid
+ */
 function lookupCountry(uid) {
   const bid = db.bid(uid);
 
@@ -214,9 +234,10 @@ function lookupCountry(uid) {
  *
  * This method looks up a detailed location reference from the database and
  * returns it as a JSON object.
- *
- * @method detail
- * @return {object} JSON object with keys {villageUuid, village, sectorUuid,
+ * @param req
+ * @param res
+ * @function detail
+ * @returns {object} JSON object with keys {villageUuid, village, sectorUuid,
  * sector, countryUuid, country}
  */
 exports.detail = async function detail(req, res) {
@@ -240,9 +261,10 @@ exports.detail = async function detail(req, res) {
  *
  * This method looks up a detailed location reference from the database and
  * returns it as a JSON object.
- *
- * @method detail
- * @return {object} JSON object with keys {villageUuid, village, sectorUuid,
+ * @param req
+ * @param res
+ * @function detail
+ * @returns {object} JSON object with keys {villageUuid, village, sectorUuid,
  * sector, countryUuid, country}
  */
 exports.list = async function list(req, res) {
@@ -266,8 +288,9 @@ exports.create = {};
  * POST /locations/country
  *
  * This method creates a country reference in the database and returns its uuid.
- *
- * @method createCountry
+ * @param req
+ * @param res
+ * @function createCountry
  * @returns {string} uuid - the unique id for the country.
  */
 exports.create.country = async function createCountry(req, res) {
@@ -285,8 +308,9 @@ exports.create.country = async function createCountry(req, res) {
  *
  * This method creates a province reference, linked to a country, in the
  * database and returns its uuid.
- *
- * @method createProvince
+ * @param req
+ * @param res
+ * @function createProvince
  * @returns {string} uuid - the uuid for the province.
  */
 exports.create.province = async function createProvince(req, res) {
@@ -308,8 +332,9 @@ exports.create.province = async function createProvince(req, res) {
  *
  * This method creates a sector reference, linked to a province, in the
  * database and returns its uuid.
- *
- * @method createSector
+ * @param req
+ * @param res
+ * @function createSector
  * @returns {string} uuid - the unique id for the sector.
  */
 exports.create.sector = async function createSector(req, res) {
@@ -329,8 +354,9 @@ exports.create.sector = async function createSector(req, res) {
  *
  * This method creates a village reference, linked to a sector, in the
  * database and returns its uuid.
- *
- * @method createVillage
+ * @param req
+ * @param res
+ * @function createVillage
  * @returns {string} uuid - the unique id for the village.
  */
 exports.create.village = async function createVillage(req, res) {
@@ -352,8 +378,9 @@ exports.update = {};
  * PUT /locations/countries/:uuid
  *
  * This method update a country reference in the database.
- *
- * @method updateCountry
+ * @param req
+ * @param res
+ * @function updateCountry
  */
 exports.update.country = async function updateCountry(req, res) {
   const bid = db.bid(req.params.uuid);
@@ -375,8 +402,9 @@ exports.update.country = async function updateCountry(req, res) {
  * PUT /locations/provinces/:uuid
  *
  * This method Updates a province reference
- *
- * @method updateProvince
+ * @param req
+ * @param res
+ * @function updateProvince
  */
 exports.update.province = async function updateProvince(req, res) {
   const bid = db.bid(req.params.uuid);
@@ -399,8 +427,9 @@ exports.update.province = async function updateProvince(req, res) {
  * PUT /locations/sectors/:uuid
  *
  * This method Updates a sector reference, linked to a province, in the
- *
- * @method updateSector
+ * @param req
+ * @param res
+ * @function updateSector
  */
 exports.update.sector = async function updateSector(req, res) {
   const bid = db.bid(req.params.uuid);
@@ -423,8 +452,9 @@ exports.update.sector = async function updateSector(req, res) {
  * PUT /locations/villages/:uuid
  *
  * This method updates a village reference, linked to a sector, in the
- *
- * @method updateVillage
+ * @param req
+ * @param res
+ * @function updateVillage
  */
 exports.update.village = async function updateVillage(req, res) {
   const bid = db.bid(req.params.uuid);

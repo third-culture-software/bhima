@@ -75,7 +75,7 @@ function GridSortingService() {
 
       // return the correct numerical value
       return aReference - bReference;
-    } catch (e) {
+    } catch {
       return a.localeCompare(b);
     }
   }
