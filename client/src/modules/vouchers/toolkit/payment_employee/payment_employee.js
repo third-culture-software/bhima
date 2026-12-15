@@ -79,14 +79,14 @@ function PaymentEmployeeKitController(
       };
 
       MultiplePayroll.read(null, params)
-        .then((payments) => {
+        .then((payments = []) => {
           // filter out employees with zero balance
           const filteredEmployees = payments.filter(payment => payment.balance !== 0);
 
           // total amount
           const totals = filteredEmployees.reduce(aggregate, 0);
 
-          vm.gridOptions.data = filteredEmployees || [];
+          vm.gridOptions.data = filteredEmployees;
 
           // make sure we are always within precision
           vm.totalNetSalary = Number.parseFloat(totals.toFixed(MAX_DECIMAL_PRECISION));

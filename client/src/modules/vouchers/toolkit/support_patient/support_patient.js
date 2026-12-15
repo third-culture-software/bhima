@@ -50,11 +50,11 @@ function SupportPatientKitController(Instance, Notify, Session, bhConstants, Deb
     vm.debtorUuid = debtorUuid;
 
     Debtors.invoices(debtorUuid, { balanced : 0 })
-      .then((invoices) => {
+      .then((invoices = []) => {
         // total amount
         const totals = invoices.reduce(aggregate, 0);
 
-        vm.gridOptions.data = invoices || [];
+        vm.gridOptions.data = invoices;
 
         // make sure we are always within precision
         vm.totalInvoices = Number.parseFloat(totals.toFixed(MAX_DECIMAL_PRECISION));
