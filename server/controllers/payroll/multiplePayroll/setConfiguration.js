@@ -17,8 +17,9 @@ const { processRubric, processRubricGroup } = require('./processRubric');
 const DECIMAL_PRECISION = 2;
 
 /**
+ * @param req
+ * @param res
  * @function config
- *
  * @description
  * This controller allows to initialize the payment configuration for an employee,
  * the data of this configuration comes from the manual configuration,
@@ -94,10 +95,10 @@ async function config(req, res) {
   debug(`[${employee.code}] Daily Salary: ${dailySalary}`);
 
   /**
-     * Some institution allocates a percentage for the offday and holiday payment.
-     * the calculation of this rate is found by calculating the equivalence of the daily wage with
-     * the percentage of the offday or holiday.
-    */
+   * Some institution allocates a percentage for the offday and holiday payment.
+   * the calculation of this rate is found by calculating the equivalence of the daily wage with
+   * the percentage of the offday or holiday.
+   */
   let offDaysCost = 0;
   const offDaysElements = data.offDays.map(offDay => {
     const offDayValue = ((dailySalary * offDay.percent_pay) / 100);
@@ -139,14 +140,15 @@ async function config(req, res) {
 
   const rubrics = await db.exec(sql, [payrollConfigurationId]);
 
-  let sumNonTaxable = 0;
-  let sumTaxable = 0;
+  let sumNonTaxable;
+  let sumTaxable;
   let sumTaxContributionEmp = 0;
   let membershipFeeEmployee = 0;
 
-  let nonTaxables = [];
-  let taxables = [];
-  let taxesContributions = [];
+  // arrays
+  let nonTaxables;
+  let taxables;
+  let taxesContributions;
 
   if (!rubrics.length) throw new Error('No payroll rubrics found');
 
