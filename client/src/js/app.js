@@ -76,21 +76,22 @@ function startupConfig(
         Notify.warn('AUTH.CANNOT_RETURN_TO_LOGIN');
         return false;
       }
-
+    } 
     // if the user is not logged in and trying to access any other state, deny
     // the attempt with a message that their session expired and redirect them
     // to the login page.
-    } else if (!isAuthenticated && !isLoginState && !isInstallState) {
+    if (!isAuthenticated && !isLoginState && !isInstallState) {
       return stateService.target('login');
+    } 
 
-      // if user is logged in and trying to access install keep the user in
-      // the current state.
-    } if (isAuthenticated && isInstallState) {
+    // if user is logged in and trying to access install keep the user in
+    // the current state.
+    if (isAuthenticated && isInstallState) {
       return false;
+    } 
 
-      // goto install state if it is possible
-    } if (!isAuthenticated && isInstallState) {
-
+    // goto install state if it is possible
+    if (!isAuthenticated && isInstallState) {
       return InstallService.checkBasicInstallExist()
         .then(({ isInstalled }) => {
           if (isInstalled) {
@@ -100,10 +101,11 @@ function startupConfig(
           return true;
         });
 
+    }
+
       // Don't let anyone reach the login page unless the application
       // has actually been installed - send them to the install wizard instead.
-    } if (!isAuthenticated && isLoginState) {
-
+    if (!isAuthenticated && isLoginState) {
       return InstallService.checkBasicInstallExist()
         .then(({ isInstalled }) => {
           if (!isInstalled) {
