@@ -120,7 +120,7 @@
     "debug": "^4.4.3",
     "dotenv": "^18.0.6",
     "env-paths": "^4.0.0",
-    "excel4node": "^1.8.2",
+    "excel4node": "^2.0.0",
     "express": "^5.2.1",
     "express-handlebars": "^10.0.1",
     "express-session": "^1.18.2",
