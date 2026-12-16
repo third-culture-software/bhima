@@ -1029,6 +1029,7 @@ CREATE TABLE `patient` (
   `created_at`           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `health_zone`           VARCHAR(30),
   `health_area`           VARCHAR(30),
+  `hidden`                TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`uuid`),
   UNIQUE KEY `patient_1` (`hospital_no`),
   UNIQUE KEY `patient_2` (`project_id`, `reference`),

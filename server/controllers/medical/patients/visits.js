@@ -33,7 +33,7 @@ const COLUMNS = `
   ISNULL(patient_visit.end_date) AS is_open, icd10.label as start_diagnosis_label, icd10.code as start_diagnosis_code,
   patient_visit.hospitalized,
   z.bed_label, z.room_label, z.ward_name,
-  patient.display_name, patient.hospital_no, patient.sex, em.short_name AS reference,
+  patient.display_name, patient.hospital_no, patient.hidden, patient.sex, em.short_name AS reference,
   s.name AS service_name,
   dt.label AS discharge_label,
   inside_health_zone, is_new_case, is_refered, is_pregnant, BUID(last_service_uuid) AS last_service_uuid,
@@ -98,6 +98,7 @@ function find(options) {
   filters.fullText('display_name', 'display_name', 'patient');
   filters.custom('reference', 'em.short_name = ?');
   filters.equals('hospital_no');
+  filters.equals('hidden');
   filters.equals('user_id', 'user_id', 'patient_visit');
 
   filters.equals('service_uuid', 'uuid', 's');
