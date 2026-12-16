@@ -39,6 +39,9 @@ function PatientRegistryModalController(ModalInstance, filters, Store, util, Per
   vm.defaultQueries = {};
   vm.searchQueries = {};
 
+  //default value
+  vm.defaultQueries.hidden_patient = 0;
+
   // assign default limit filter
   if (filters.limit) {
     vm.defaultQueries.limit = filters.limit;
@@ -89,10 +92,9 @@ function PatientRegistryModalController(ModalInstance, filters, Store, util, Per
   };
 
   // include hidden patient
-  vm.setIncludeHiddenPatient = (value) => {
-    vm.defaultQueries.hidden_patient = value;
-    if (angular.isDefined(value)) {
-      changes.post({ key : 'hidden_patient', value });
+  vm.setIncludeHiddenPatient = () => {
+    if (angular.isDefined(vm.defaultQueries.hidden_patient)) {
+      changes.post({ key : 'hidden_patient', value : vm.defaultQueries.hidden_patient });
     }
   };
 

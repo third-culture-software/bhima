@@ -132,11 +132,52 @@
             on-select-callback="$ctrl.onSelectPeriod(period)">
           </bh-period-select>
 
-          <bh-patient-hidden-filter
-            name="hidden_patient"
-            value="$ctrl.defaultQueries.hidden_patient"
-            on-change-callback="$ctrl.setIncludeHiddenPatient(value)">
-          </bh-patient-hidden-filter>
+          <div class="form-group">
+            <label class="control-label" translate>
+              PATIENT_REGISTRY.OPTIONS.INCLUDE_HIDDEN
+            </label>
+
+            <div>
+              <div class="radio">
+                <label class="radio-inline">
+                  <input
+                    type="radio"
+                    name="hidden"
+                    ng-value="0"
+                    ng-model="$ctrl.defaultQueries.hidden_patient"
+                    ng-change="$ctrl.setIncludeHiddenPatient()"
+                    required>
+                  <span translate> PATIENT_REGISTRY.OPTIONS.EXCLUDE_HIDDEN </span>
+                </label>
+              </div>
+
+              <div class="radio">
+                <label class="radio-inline">
+                  <input
+                    type="radio"
+                    name="hidden"
+                    ng-value="2"
+                    ng-model="$ctrl.defaultQueries.hidden_patient"
+                    ng-change="$ctrl.setIncludeHiddenPatient()"
+                    required>
+                  <span translate> PATIENT_REGISTRY.OPTIONS.SHOW_HIDDEN </span>
+                </label>
+              </div>
+
+              <div class="radio">
+                <label class="radio-inline">
+                  <input
+                    type="radio"
+                    name="hidden"
+                    ng-value="1"
+                    ng-model="$ctrl.defaultQueries.hidden_patient"
+                    ng-change="$ctrl.setIncludeHiddenPatient()"
+                    required>
+                  <span translate> PATIENT_REGISTRY.OPTIONS.ONLY_HIDDEN </span>
+                </label>
+              </div>
+            </div>
+          </div>
 
           <div class="form-group" ng-class="{ 'has-error' : ModalForm.limit.$invalid }">
             <label class="control-label" translate>FORM.LABELS.LIMIT</label>

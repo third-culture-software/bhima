@@ -66,7 +66,6 @@ function PatientService(
   service.download = download;
   service.openReturningPatientModal = openReturningPatientModal;
   service.openFindDuplicatePatientsModal = openFindDuplicatePatientsModal;
-  service.openHiddenPatientModal = openHiddenPatientModal;
 
   /**
    * @function merge
@@ -326,13 +325,13 @@ function PatientService(
       patientFilters.assignFilters(Periods.defaultFilters());
     }
 
-    // assign default limit filter
-    if (assignedKeys.indexOf('limit') === -1) {
+    // Assign default limit filter
+    if (!assignedKeys.includes('limit')) {
       patientFilters.assignFilter('limit', 100);
     }
 
-    // assign default hidden filter
-    if (assignedKeys.indexOf('hidden_patient') === -1) {
+    // Assign default hidden patient filter
+    if (!assignedKeys.includes('hidden_patient')) {
       patientFilters.assignFilter('hidden_patient', 0);
     }
   }
@@ -424,23 +423,6 @@ function PatientService(
       animation : false,
       size : 'lg',
     }).result;
-  }
-
-  // open a dialog box to Hidden Patient
-  /**
-   *
-   * @param invoice
-   */
-  function openHiddenPatientModal(patient) {
-    return $uibModal.open({
-      templateUrl : 'modules/patients/registry/modals/hiddenPatient.modal.html',
-      resolve : { data : { patient } },
-      size : 'md',
-      animation : true,
-      keyboard  : false,
-      backdrop : 'static',
-      controller : 'ModalHiddenPatientController as ModalCtrl',
-    }, true).result;
   }
 
   return service;
