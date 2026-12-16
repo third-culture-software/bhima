@@ -139,7 +139,7 @@ function PurchaseOrderController(
       vm.currentExchangeRate = Exchange.getCurrentRate(vm.rate.currency.id);
       vm.order.setCurrencyId(vm.rate.currency.id);
       vm.order.setExchangeRate(vm.currentExchangeRate);
-    } catch (err) {
+    } catch {
       Notify.danger('EXCHANGE.MUST_DEFINE_RATES_FIRST', 60000);
       vm.rate.currency = vm.currencies.find(curr => curr.id === vm.enterprise.currency_id);
       vm.$invalid = true;
