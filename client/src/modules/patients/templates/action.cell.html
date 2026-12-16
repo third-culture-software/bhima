@@ -54,17 +54,21 @@
       </a>
     </li>
     <li class="divider"></li>
-    <li ng-if="row.entity.hidden === 0">
-      <a data-method="hidden-patient" ng-click="grid.appScope.hiddenPatient(row.entity)" href>
-        <span class="text-danger">
-          <span class="fa fa-eye-slash"></span> <span translate>PATIENT_REGISTRY.PATIENT_HIDDEN</span>
+    <li>
+      <a
+        data-method="toggle-hidden"
+        ng-click="grid.appScope.toggleHidden(row.entity)"
+        href
+        ng-switch="row.entity.hidden">
+
+        <span class="text-success" ng-switch-when="1">
+          <span class="fa fa-eye"></span>
+          <span translate>PATIENT_REGISTRY.PATIENT_UNHIDE</span>
         </span>
-      </a>
-    </li>
-    <li ng-if="row.entity.hidden === 1">
-      <a data-method="unhide-patient" ng-click="grid.appScope.hiddenPatient(row.entity)" href>
-        <span class="text-success">
-          <span class="fa fa-eye"></span> <span translate>PATIENT_REGISTRY.PATIENT_UNHIDE</span>
+
+        <span class="text-danger" ng-switch-when="0">
+          <span class="fa fa-eye-slash"></span>
+          <span translate>PATIENT_REGISTRY.PATIENT_HIDDEN</span>
         </span>
       </a>
     </li>

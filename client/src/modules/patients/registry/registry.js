@@ -47,7 +47,7 @@ function PatientRegistryController(
   vm.openBarcodeScanner = openBarcodeScanner;
   vm.mergePatients = mergePatients;
   vm.openFindDuplicatePatientsModal = openFindDuplicatePatientsModal;
-  vm.hiddenPatient = hiddenPatient;
+  vm.toggleHidden = toggleHidden;
 
   // track if module is making a HTTP request for patients
   vm.loading = false;
@@ -416,20 +416,28 @@ function PatientRegistryController(
     });
   };
 
-  // Function for Hidden Patient
+  // Function for toggle Hidden
   /**
    *
    * @param patient
    */
-  function hiddenPatient(patient) {
-    Patients.openHiddenPatientModal(patient)
-      .then(success => {
-        if (success) {
-          Notify.success('FORM.INFO.OPERATION_SUCCESS');
-          load(Patients.filters.formatHTTP(true));
+  function toggleHidden(patient) {
+    const message = patient.hidden === 0
+      ? 'PATIENT_REGISTRY.CONFIRM_HIDE_PATIENT' : 'PATIENT_REGISTRY.CONFIRM_UNHIDE_PATIENT';
+
+    Modal.confirm(message)
+      .then((confirmResponse) => {
+        if (!confirmResponse) {
+          return false;
         }
-      })
-      .catch(Notify.handleError);
+
+        return Patients.update(patient.uuid, {hidden : !patient.hidden})
+          .then(() => {
+            Notify.success('FORM.INFO.UPDATE_SUCCESS');
+            $state.go('patientRegistry', null, { reload : true });
+          })
+          .catch(Notify.handleError);
+      });
   }
 
   // fire up the module
