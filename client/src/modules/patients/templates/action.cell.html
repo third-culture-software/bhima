@@ -53,5 +53,24 @@
         <span class="fa fa-list-alt"></span> <span translate>PATIENT_REGISTRY.STOCK_MOVEMENTS</span>
       </a>
     </li>
+    <li class="divider"></li>
+    <li>
+      <a
+        data-method="toggle-hidden"
+        ng-click="grid.appScope.toggleHidden(row.entity)"
+        href
+        ng-switch="row.entity.hidden">
+
+        <span class="text-success" ng-switch-when="1">
+          <span class="fa fa-eye"></span>
+          <span translate>PATIENT_REGISTRY.PATIENT_UNHIDE</span>
+        </span>
+
+        <span class="text-danger" ng-switch-when="0">
+          <span class="fa fa-eye-slash"></span>
+          <span translate>PATIENT_REGISTRY.PATIENT_HIDDEN</span>
+        </span>
+      </a>
+    </li>
   </ul>
 </div>

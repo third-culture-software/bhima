@@ -34,7 +34,7 @@ PatientService.$inject = [
  */
 function PatientService(
   Session, $uibModal, Documents, Visits, Filters, AppCache, Periods, Api,
-  $httpParamSerializer, Languages, bhConstants, HttpCache,
+  $httpParamSerializer, Languages, bhConstants, HttpCache, Modal,
 ) {
   const baseUrl = '/patients/';
   const service = new Api(baseUrl);
@@ -325,9 +325,14 @@ function PatientService(
       patientFilters.assignFilters(Periods.defaultFilters());
     }
 
-    // assign default limit filter
-    if (assignedKeys.indexOf('limit') === -1) {
+    // Assign default limit filter
+    if (!assignedKeys.includes('limit')) {
       patientFilters.assignFilter('limit', 100);
+    }
+
+    // Assign default hidden patient filter
+    if (!assignedKeys.includes('hidden_patient')) {
+      patientFilters.assignFilter('hidden_patient', 0);
     }
   }
 

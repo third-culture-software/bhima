@@ -47,6 +47,7 @@ function PatientRegistryController(
   vm.openBarcodeScanner = openBarcodeScanner;
   vm.mergePatients = mergePatients;
   vm.openFindDuplicatePatientsModal = openFindDuplicatePatientsModal;
+  vm.toggleHidden = toggleHidden;
 
   // track if module is making a HTTP request for patients
   vm.loading = false;
@@ -65,38 +66,46 @@ function PatientRegistryController(
     headerCellFilter : 'translate',
     cellTemplate : patientCardTemplate,
     footerCellClass : 'text-center',
+    cellClass : muteDisabledCells,
     sortingAlgorithm : Sorting.algorithms.sortByReference,
   }, {
     field : 'display_name',
     displayName : 'TABLE.COLUMNS.NAME',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
     cellTemplate : '/modules/templates/grid/patient.cell.html',
   }, {
     field : 'patientAge',
     displayName : 'TABLE.COLUMNS.AGE',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
     type : 'number',
   }, {
     field : 'sex',
     displayName : 'TABLE.COLUMNS.GENDER',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
   }, {
     field : 'hospital_no',
     displayName : 'TABLE.COLUMNS.HOSPITAL_FILE_NR',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
   }, {
     field : 'project_name',
     displayName : 'TABLE.COLUMNS.PROJECT',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
   }, {
     field : 'debtorGroupName',
     displayName : 'TABLE.COLUMNS.DEBTOR_GROUP',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
   }, {
     field : 'registration_date',
     cellFilter : 'date',
     displayName : 'TABLE.COLUMNS.DATE_REGISTERED',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
   }, {
     field : 'created_at',
     type : 'date',
@@ -104,54 +113,64 @@ function PatientRegistryController(
     headerCellFilter : 'translate',
     cellTemplate : 'modules/journal/templates/created_at.cell.html',
     visible : false,
+    cellClass : muteDisabledCells,
   }, {
     field : 'last_visit',
     cellFilter : 'date',
     displayName : 'TABLE.COLUMNS.LAST_VISIT',
     headerCellFilter : 'translate',
     type : 'date',
+    cellClass : muteDisabledCells,
   }, {
     field : 'dob',
     cellFilter : 'date',
     displayName : 'TABLE.COLUMNS.DOB',
     headerCellFilter : 'translate',
     type : 'date',
+    cellClass : muteDisabledCells,
   }, {
     field : 'userName',
     displayName : 'TABLE.COLUMNS.USER',
     headerCellFilter : 'translate',
+    cellClass : muteDisabledCells,
   }, {
     field : 'originVillageName',
     displayName : 'FORM.LABELS.ORIGIN_VILLAGE',
     headerCellFilter : 'translate',
     visible : false,
+    cellClass : muteDisabledCells,
   }, {
     field : 'originProvinceName',
     displayName : 'FORM.LABELS.ORIGIN_PROVINCE',
     headerCellFilter : 'translate',
     visible : false,
+    cellClass : muteDisabledCells,
   },
   {
     field : 'health_area',
     displayName : 'FORM.LABELS.HEALTH_AREA',
     headerCellFilter : 'translate',
     visible : false,
+    cellClass : muteDisabledCells,
   }, {
     field : 'health_zone',
     displayName : 'FORM.LABELS.HEALTH_ZONE',
     headerCellFilter : 'translate',
     visible : false,
+    cellClass : muteDisabledCells,
   }, {
     field : 'originSectorName',
     displayName : 'FORM.LABELS.ORIGIN_SECTOR',
     headerCellFilter : 'translate',
     visible : false,
+    cellClass : muteDisabledCells,
   }, {
     name : 'actions',
     displayName : '',
     cellTemplate : '/modules/patients/templates/action.cell.html',
     enableSorting : false,
     enableFiltering : false,
+    cellClass : muteDisabledCells,
   }];
 
   vm.uiGridOptions = {
@@ -200,7 +219,6 @@ function PatientRegistryController(
    * @param filters
    */
   function load(filters) {
-
     // flush error and loading states
     vm.hasError = false;
     toggleLoadingIndicator();
@@ -223,12 +241,22 @@ function PatientRegistryController(
       });
   }
 
+  // this function selectively applies the muted cell classes to
+  // disabled user entities
+  /**
+   *
+   * @param grid
+   * @param row
+   */
+  function muteDisabledCells(grid, row) {
+    return (row.entity.hidden) ? `text-muted strike` : '';
+  }
+
   /**
    *
    */
   function search() {
     const filtersSnapshot = Patients.filters.formatHTTP();
-
     Patients.openSearchModal(filtersSnapshot)
       .then((changes) => {
         if (!changes) { return null; }
@@ -387,6 +415,30 @@ function PatientRegistryController(
       }
     });
   };
+
+  // Function for toggle Hidden
+  /**
+   *
+   * @param patient
+   */
+  function toggleHidden(patient) {
+    const message = patient.hidden === 0
+      ? 'PATIENT_REGISTRY.CONFIRM_HIDE_PATIENT' : 'PATIENT_REGISTRY.CONFIRM_UNHIDE_PATIENT';
+
+    Modal.confirm(message)
+      .then((confirmResponse) => {
+        if (!confirmResponse) {
+          return false;
+        }
+
+        return Patients.update(patient.uuid, {hidden : !patient.hidden})
+          .then(() => {
+            Notify.success('FORM.INFO.UPDATE_SUCCESS');
+            $state.go('patientRegistry', null, { reload : true });
+          })
+          .catch(Notify.handleError);
+      });
+  }
 
   // fire up the module
   startup();
