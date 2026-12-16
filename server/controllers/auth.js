@@ -89,7 +89,7 @@ async function login(username, password, projectId) {
     throw new Unauthorized('Bad username and password combination.');
   }
 
-  if (!password || password === '') {
+  if (!password) {
     throw new Unauthorized('Bad username and password combination.');
   }
 

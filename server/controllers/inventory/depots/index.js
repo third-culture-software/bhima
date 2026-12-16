@@ -1,15 +1,14 @@
 /**
-* Depot Controller
-*
-* This controller is mostly responsible for depot-dependent stock queries.  Most
-* routes require that a depot ID is specified.  Any route without a depot ID
-* might be better positioned in the /inventory/ controller.
-*
-* @requires lib/util
-* @requires lib/db
-* @requires lib/errors
-* @requires lib/filter
-*/
+ * Depot Controller
+ *
+ * This controller is mostly responsible for depot-dependent stock queries.  Most
+ * routes require that a depot ID is specified.  Any route without a depot ID
+ * might be better positioned in the /inventory/ controller.
+ * @requires lib/util
+ * @requires lib/db
+ * @requires lib/errors
+ * @requires lib/filter
+ */
 
 const router = require('express').Router();
 
@@ -53,8 +52,9 @@ router.get('/:depotUuid/supervision', getDepotSupervisor);
 router.get('/search/name', searchByName);
 
 /**
- * @method getQuantitiesInStock
- *
+ * @param req
+ * @param res
+ * @function getQuantitiesInStock
  * @description
  * Returns the quantities in stock in the depot for a given date.  Includes
  * the quantities that are out of stock, if the inventory has previously been
@@ -64,11 +64,19 @@ async function getQuantitiesInStock(req, res) {
   const { depotUuid } = req.params;
   const { date, consumable, inStock } = req.query;
 
+  /**
+   *
+   * @param row
+   */
   function isConsumableFilter(row) {
     if (consumable === undefined) { return true; }
     return consumable === row.consumable;
   }
 
+  /**
+   *
+   * @param row
+   */
   function isInStockFilter(row) {
     if (inStock === undefined) { return true; }
     return inStock === (row.quantity > 0);
@@ -104,8 +112,9 @@ async function getQuantitiesInStock(req, res) {
 }
 
 /**
+ * @param depotUuid
+ * @param date
  * @function getLotsInStockForDate
- *
  * @description
  * A higher-performance query to figure out the lots in a given depot.
  */
@@ -151,6 +160,11 @@ function getLotsInStockForDate(depotUuid, date) {
   return db.exec(sql, [date, db.bid(depotUuid)]);
 }
 
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function getLotsInStockForDateHttp(req, res) {
   const { depotUuid } = req.params;
   const { date } = req.query;
@@ -160,8 +174,9 @@ async function getLotsInStockForDateHttp(req, res) {
 }
 
 /**
- * @method getStockOuts
- *
+ * @param req
+ * @param res
+ * @function getStockOuts
  * @description
  * Returns the articles that are out of stock at this time.
  */
@@ -194,11 +209,12 @@ async function getStockOuts(req, res) {
 }
 
 /**
-* POST /depots
-* Create a new depot in the database
-*
-* @function create
-*/
+ * POST /depots
+ * Create a new depot in the database
+ * @param req
+ * @param res
+ * @function create
+ */
 async function create(req, res) {
   const query = 'INSERT INTO depot SET ?';
 
@@ -239,11 +255,12 @@ async function create(req, res) {
 }
 
 /**
-* DELETE /depots
-* delete an existing depot in the database
-*
-* @function remove
-*/
+ * DELETE /depots
+ * delete an existing depot in the database
+ * @param req
+ * @param res
+ * @function remove
+ */
 async function remove(req, res) {
   const uid = db.bid(req.params.uuid);
   await db.transaction()
@@ -256,11 +273,12 @@ async function remove(req, res) {
 }
 
 /**
-* PUT /depots
-* Edit an existing depot in the database
-*
-* @function update
-*/
+ * PUT /depots
+ * Edit an existing depot in the database
+ * @param req
+ * @param res
+ * @function update
+ */
 async function update(req, res) {
   let allowedDistributionDepots;
   const tx = db.transaction();
@@ -283,7 +301,7 @@ async function update(req, res) {
 
   // get distribution depots and delete the variable from query param
   if (req.body.allowed_distribution_depots) {
-    allowedDistributionDepots = req.body.allowed_distribution_depots || [];
+    allowedDistributionDepots = req.body.allowed_distribution_depots;
     delete req.body.allowed_distribution_depots;
   }
 
@@ -329,11 +347,12 @@ async function update(req, res) {
 }
 
 /**
-* GET /depots
-* Fetches all depots in the database
-*
-* @function list
-*/
+ * GET /depots
+ * Fetches all depots in the database
+ * @param req
+ * @param res
+ * @function list
+ */
 async function list(req, res) {
   const options = db.convert(req.query, ['uuid', 'uuids', 'exception']);
 
@@ -422,20 +441,29 @@ async function list(req, res) {
 
 }
 
+/**
+ *
+ * @param uuids
+ * @param filters
+ */
 function hasUuids(uuids, filters) {
-  if (!uuids) return;
+  if (!uuids) { return; }
   const n = [].concat(uuids).length;
-  let qs = '';
-  for (let i = 0; i < n; i++) {
-    qs = (i === (n - 1)) ? `${qs}?` : qs = `${qs}?,`;
-  }
-  filters.custom('uuids', `d.uuid IN (${qs})`);
+  if (!n) { return; }
+  const placeholders = Array(n).fill('?').join(', ');
+  filters.custom('uuids', `d.uuid IN (${placeholders})`);
 }
+
 /*
  * @method searchByName
  *
  * @description
  * This method implements a depot search that will only return very limited information
+ */
+/**
+ *
+ * @param req
+ * @param res
  */
 async function searchByName(req, res) {
   const options = {};
@@ -535,11 +563,12 @@ async function searchByName(req, res) {
 }
 
 /**
-* GET /depots/:uuid
-* Fetches a depot by its uuid from the database
-*
-* @function detail
-*/
+ * GET /depots/:uuid
+ * Fetches a depot by its uuid from the database
+ * @param req
+ * @param res
+ * @function detail
+ */
 async function detail(req, res) {
   const options = req.query;
 
@@ -576,11 +605,12 @@ async function detail(req, res) {
 }
 
 /**
-* GET /depots/:uuid/management
-* Fetches a user manager of depot by its uuid from the database
-*
-* @function getDepotManager
-*/
+ * GET /depots/:uuid/management
+ * Fetches a user manager of depot by its uuid from the database
+ * @param req
+ * @param res
+ * @function getDepotManager
+ */
 async function getDepotManager(req, res) {
   const uid = db.bid(req.params.depotUuid);
 
@@ -596,11 +626,12 @@ async function getDepotManager(req, res) {
 }
 
 /**
-* GET /depots/:uuid/supervision
-* Fetches a user manager of depot by its uuid from the database
-*
-* @function getDepotSupervisor
-*/
+ * GET /depots/:uuid/supervision
+ * Fetches a user manager of depot by its uuid from the database
+ * @param req
+ * @param res
+ * @function getDepotSupervisor
+ */
 async function getDepotSupervisor(req, res) {
   const uid = db.bid(req.params.depotUuid);
 

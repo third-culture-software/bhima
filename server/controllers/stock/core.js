@@ -69,7 +69,7 @@ module.exports = {
 function getLotFilters(parameters, tableAlias = 'm') {
   const includeLocked = parseInt(parameters.locked, 10);
   const includeHidden = parseInt(parameters.hidden, 10);
-  const stockOutMode = parseInt(parameters.stock_out, 10);
+  //const stockOutMode = parseInt(parameters.stock_out, 10);
 
   if (includeLocked === 1) {
     delete parameters.locked;
