@@ -203,7 +203,8 @@ INSERT INTO patient VALUES
     1,
     '2015-11-14 07:04:49',
     NULL,
-    NULL
+    NULL,
+    0
 ),
 (
     HUID('81af634f-321a-40de-bc6f-ceb1167a9f65'),
@@ -237,7 +238,8 @@ INSERT INTO patient VALUES
     2,
     '2015-11-14 07:04:49',
     NULL,
-    NULL
+    NULL,
+    0
 ),
 (
     HUID('d1d7f856-d414-4400-8b94-8ba9445a2bc0'),
@@ -271,7 +273,8 @@ INSERT INTO patient VALUES
     1,
     '2018-04-09 13:56:19',
     NULL,
-    NULL
+    NULL,
+    0
 ),
 (
     HUID('0f2ddc0e-686b-47c0-ad80-989671aa9f1f'),
@@ -305,7 +308,8 @@ INSERT INTO patient VALUES
     1,
     '2015-11-14 07:04:49',
     NULL,
-    NULL
+    NULL,
+    0
 );
 
 --
