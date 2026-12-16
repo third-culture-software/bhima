@@ -76,20 +76,19 @@ function BedSelectController(Bed, Notify) {
       .then(beds => {
         if (currentRequest !== requestId) { return; }
 
-        $ctrl.beds = beds;
+        // format the hrlabel
+        $ctrl.beds = beds.map(b => {
+          b.hrLabel =  [b.ward_name, b.room_label, b.label].filter(Boolean).join('/');
+          return b;
+        });
+
         $ctrl.noBedAvailable = beds.length === 0;
 
         if ($ctrl.id) {
           $ctrl.bed = beds.find(bed => bed.id === $ctrl.id);
         } else if ($ctrl.autoSelect === true && beds.length > 0) {
           const bed = beds[0];
-
-          $ctrl.bed = {
-            ...bed,
-            hrLabel: [bed.ward_name, bed.room_label, bed.label]
-              .filter(Boolean)
-              .join('/'),
-          };
+          $ctrl.bed = { ...bed };
         }
 
         if ($ctrl.bed) {
