@@ -2,11 +2,15 @@ angular.module('bhima.controllers')
   .controller('PatientDocumentsModalController', PatientDocumentsModalController);
 
 PatientDocumentsModalController.$inject = [
-  '$uibModalInstance', 'Upload', 'patientUuid', 'PatientService', 'NotifyService',
+  '$uibModalInstance',
+  'Upload',
+  'patientUuid',
+  'PatientService',
+  'NotifyService',
 ];
 
 /**
- *
+ * @function PatientDocumentsModalController
  * @param Instance
  * @param Upload
  * @param patientUuid
@@ -16,75 +20,82 @@ PatientDocumentsModalController.$inject = [
 function PatientDocumentsModalController(Instance, Upload, patientUuid, PatientService, Notify) {
   const vm = this;
 
-  // globals defaults
-  vm.thumbnail = 'assets/placeholder.gif';
+  const PLACEHOLDER = 'assets/placeholder.gif';
 
-  // expose to the view
+  vm.thumbnail = PLACEHOLDER;
+  vm.isImage = false;
+  vm.uploadState = null;
+
+  // Expose methods to the view
   vm.setThumbnail = setThumbnail;
   vm.dismiss = dismiss;
   vm.submit = submit;
   vm.close = close;
 
-  // init require data
+  // Load patient information
   PatientService.read(patientUuid)
     .then((patient) => {
       vm.patient = patient;
     })
     .catch(Notify.handleError);
 
-  /** submit data on server */
+  /**
+   * Submit the selected document.
+   */
   function submit() {
-    // send data only when a file is selected
-    if (vm.file) {
-      uploadFile(vm.file);
-    } else {
-      vm.documentError = true;
+    if (!vm.file || vm.uploadState === 'uploading') {
+      vm.documentError = !vm.file;
+      return;
     }
+
+    uploadFile(vm.file);
   }
 
-  /** close the modal */
+  /**
+   * Close the modal without saving.
+   */
   function close() {
     Instance.dismiss('cancel');
   }
 
-  /** dismiss picture */
+  /**
+   * Remove the selected document and reset the preview.
+   */
   function dismiss() {
     vm.file = null;
     vm.uploadState = null;
-    setThumbnail();
+    setThumbnail(null);
   }
 
   /**
-   * set thumbnail for the selected image
-   * @param file
+   * Set the thumbnail for the selected file.
+   * @param {File} file
    */
   function setThumbnail(file) {
-    vm.thumbnail = file || 'assets/placeholder.gif';
+    vm.thumbnail = file || PLACEHOLDER;
+    vm.isImage = Boolean(file && file.type && file.type.startsWith('image/'));
     vm.documentError = !file;
-    vm.isImage = file.type.includes('image/');
   }
 
   /**
-   * upload the file to server
-   * @param file
+   * Upload the selected document to the server.
+   * @param {File} file
    */
   function uploadFile(file) {
     vm.uploadState = 'uploading';
 
     const title = vm.title || file.name;
-    // rename the file name
+
+    // Rename the file before uploading.
     Upload.rename(file, title);
 
-    // upload the file to the server
     Upload.upload({
-      url : `/patients/${patientUuid}/documents`,
-      data : { documents : file },
-    })
-      .then(handleSuccess, Notify.handleError, handleProgress);
+      url: `/patients/${patientUuid}/documents`,
+      data: { documents: file }
+    }).then(handleSuccess, handleError, handleProgress);
 
-    // success upload handler
     /**
-     *
+     * Handle successful upload.
      */
     function handleSuccess() {
       vm.uploadState = 'uploaded';
@@ -92,13 +103,24 @@ function PatientDocumentsModalController(Instance, Upload, patientUuid, PatientS
       Instance.close();
     }
 
-    // progress handler
     /**
-     *
-     * @param evt
+     * Handle failed upload.
+     * @param {Error} error
+     */
+    function handleError(error) {
+      vm.uploadState = 'error';
+      Notify.handleError(error);
+    }
+
+    /**
+     * Update upload progress.
+     * @param {object} evt
      */
     function handleProgress(evt) {
-      file.progress = Math.min(100, parseInt((100.0 * evt.loaded) / evt.total, 10));
+      if (evt.total > 0) {
+        file.progress = Math.min(100, Math.round((evt.loaded / evt.total) * 100));
+      }
     }
   }
 }
+

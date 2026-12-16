@@ -1,88 +1,109 @@
 angular.module('bhima.components')
   .component('bhBedSelect', {
-    templateUrl : 'js/components/bhBedSelect/bhBedSelect.html',
-    controller  : BedSelectController,
-    transclude  : true,
-    bindings    : {
-      uuid      : '<',
-      roomUuid : '<',
-      onSelectCallback : '&',
-      required : '<?',
-      label    : '@?',
-      autoSelect : '<?',
-      showOccupiedBeds : '<?',
+    templateUrl: 'js/components/bhBedSelect/bhBedSelect.html',
+    controller: BedSelectController,
+    transclude: true,
+    bindings: {
+      id: '<?',
+      roomUuid: '<',
+      onSelectCallback: '&',
+      required: '<?',
+      label: '@?',
+      autoSelect: '<?',
+      showOccupiedBeds: '<?',
     },
   });
 
 BedSelectController.$inject = ['BedService', 'NotifyService'];
 
 /**
- * Bed selection component
- * @param Bed
- * @param Notify
+ * Bed selection component.
+ * @param {object} Bed
+ * @param {object} Notify
  */
 function BedSelectController(Bed, Notify) {
   const $ctrl = this;
 
+  let requestId = 0;
+  let initialized = false;
+
   $ctrl.$onInit = function onInit() {
     $ctrl.label = $ctrl.label || 'BED.TITLE';
-    $ctrl.disabled = !$ctrl.roomUuid;
+    initialized = true;
     loadBeds();
   };
 
-  $ctrl.$onChanges = (changes) => {
-    if (changes.roomUuid && changes.roomUuid.currentValue) {
-      $ctrl.disabled = !changes.roomUuid.currentValue;
-      const roomUuid = changes.roomUuid.currentValue || 'x';
-      loadBeds(roomUuid);
-    }
+  $ctrl.$onChanges = function onChanges(changes) {
+    if (!initialized) { return; }
 
-    if (changes.autoSelect && $ctrl.roomUuid) {
-      $ctrl.disabled = false;
-      loadBeds();
-    }
+    const shouldReload = changes.roomUuid
+      || changes.id
+      || changes.showOccupiedBeds
+      || changes.autoSelect;
+
+    if (shouldReload) { loadBeds(); }
   };
 
-  // fires the onSelectCallback bound to the component boundary
-  $ctrl.onSelect = $item => {
-    $ctrl.onSelectCallback({ bed : $item });
+  $ctrl.onSelect = function onSelect(bed) {
+    $ctrl.bed = bed;
+    $ctrl.onSelectCallback({ bed });
   };
 
   /**
-   *
-   * @param roomUuid
+   * Load beds belonging to the selected room.
    */
-  function loadBeds(roomUuid) {
-    const params = loadParams();
-    params.room_uuid = roomUuid || params.room_uuid;
+  function loadBeds() {
+    const roomUuid = $ctrl.roomUuid;
+    const currentRequest = ++requestId;
+
+    $ctrl.disabled = !roomUuid;
+    $ctrl.loading = false;
+    $ctrl.noBedAvailable = false;
+    $ctrl.beds = [];
+    $ctrl.bed = null;
+
+    if (!roomUuid) { return; }
+
+    $ctrl.loading = true;
+
+    const params = { room_uuid: roomUuid };
+
+    if ($ctrl.showOccupiedBeds !== undefined) {
+      params.is_occupied = Number($ctrl.showOccupiedBeds);
+    }
+
     Bed.read(null, params)
       .then(beds => {
-        $ctrl.beds = beds;
+        if (currentRequest !== requestId) { return; }
 
-        if ($ctrl.autoSelect && beds.length > 0) {
-          [$ctrl.bed] = beds;
-          $ctrl.bed.hrLabel = $ctrl.bed.ward_name.concat('/', $ctrl.bed.room_label, '/', $ctrl.bed.label);
-          $ctrl.id = $ctrl.bed.id;
-          $ctrl.onSelectCallback({ bed : $ctrl.id });
+        // format the hrlabel
+        $ctrl.beds = beds.map(b => {
+          b.hrLabel =  [b.ward_name, b.room_label, b.label].filter(Boolean).join('/');
+          return b;
+        });
+
+        $ctrl.noBedAvailable = beds.length === 0;
+
+        if ($ctrl.id) {
+          $ctrl.bed = beds.find(bed => bed.id === $ctrl.id);
+        } else if ($ctrl.autoSelect === true && beds.length > 0) {
+          const bed = beds[0];
+          $ctrl.bed = { ...bed };
         }
 
-        $ctrl.noBedAvailable = !!(beds.length === 0);
+        if ($ctrl.bed) {
+          $ctrl.onSelectCallback({ bed: $ctrl.bed });
+        }
       })
-      .catch(Notify.handleError);
-  }
-
-  /**
-   *
-   */
-  function loadParams() {
-    // load only beds for a given room
-    const allBeds = { room_uuid : $ctrl.roomUuid || 'x' };
-    const occupiedBeds = { room_uuid : $ctrl.roomUuid || 'x', is_occupied : 1 };
-    const notOccupiedBeds = { room_uuid : $ctrl.roomUuid || 'x', is_occupied : 0 };
-
-     
-    return $ctrl.showOccupiedBeds === true ? occupiedBeds
-      : $ctrl.showOccupiedBeds === false ? notOccupiedBeds
-        : allBeds;
+      .catch(error => {
+        if (currentRequest === requestId) {
+          Notify.handleError(error);
+        }
+      })
+      .finally(() => {
+        if (currentRequest === requestId) {
+          $ctrl.loading = false;
+        }
+      });
   }
 }
