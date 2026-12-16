@@ -6,6 +6,7 @@
 const moment = require('moment');
 const FilterParser = require('../../lib/filter');
 const db = require('../../lib/db');
+const mysql = require('mysql2/promise')
 
 let surveyFormElement = [];
 
@@ -100,11 +101,11 @@ function lookupData(params) {
           const column = element.surveyName;
 
           if (exactMatchTypes.has(element.type)) {
-            return `${db.escapeId(column)} = ${db.escape(value)}`;
+            return `${mysql.escapeId(column)} = ${db.escape(value)}`;
           }
 
           if (partialMatchTypes.has(element.type)) {
-            return `${db.escapeId(column)} LIKE ${db.escape(`%${value}%`)}`;
+            return `${mysql.escapeId(column)} LIKE ${db.escape(`%${value}%`)}`;
           }
 
           return null;
