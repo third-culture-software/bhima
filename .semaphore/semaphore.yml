@@ -12,7 +12,7 @@ blocks:
         - name: Update Dependencies
           commands:
             - sudo apt-get update -qq
-            - sudo apt-get install mysql-client redis-tools -y -qq
+            - sudo apt-get install mysql-client -y -qq
   - name: Integration Testing Matrix
     dependencies:
       - Update Dependencies
@@ -20,7 +20,6 @@ blocks:
       prologue:
         commands: &shared_prologue
           - checkout
-          - sem-service start redis 8
           - cache restore
           - sem-service start mysql $MYSQL_VERSION
           - mysql -h 127.0.0.1 -P 3306 -u root -e "CREATE USER $DB_USER@$DB_HOST IDENTIFIED BY '$DB_PASS';"
@@ -44,8 +43,10 @@ blocks:
           value: "8080"
         - name: SESS_SECRET
           value: 1a3184a126e42fa0d9466cf14841f8a218cd92e961f5677b30
+        - name: SQLITE_DB_FILE
+          value: 'sessions.db'
         - name: DEBUG
-          value: "app,bhima:errors,bhima:app:uploader,http"
+          value: "bhima:*"
         - name: BHIMA_DATA_DIR
           value: bhima-data/
         - name: BUILD_TIMEOUT
@@ -77,7 +78,7 @@ blocks:
                 - "8.4"
             - env_var: NODEJS_VERSION
               values:
-                - "24"
+                - "26"
                 - node
       epilogue:
         always:
