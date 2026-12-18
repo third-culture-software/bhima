@@ -6,11 +6,9 @@
 
 const express = require('express');
 const session = require('express-session');
-// NOTE: connect-redis now automatically imports the session data from
-//       express-session. See the migration notes in
-//       https://github.com/tj/connect-redis/releases/tag/v7.0.0
-const { RedisStore } = require('connect-redis');
-const { createClient } = require('redis');
+
+const SQLiteStore = require('@third-culture-software/express-sqlite')(session);
+
 const morgan = require('morgan');
 const helmet = require('helmet');
 
@@ -27,22 +25,6 @@ exports.configure = function configure(app) {
   const isProduction = false;
 
   debug('configuring middleware.');
-
-  const client = createClient({
-    RESP : 2,
-    socket : {
-      host : process.env.REDIS_HOST || 'localhost',
-      port : process.env.REDIS_PORT || 6379,
-      connectTimeout : 10000, // 10 seconds
-      reconnectStrategy : (retries) => {
-        debug(`Redis reconnection attempt ${retries}`);
-        return Math.min(retries * 100, 3000);
-      },
-    },
-  });
-
-  client.connect().catch(err => debug(`Error connecting to redis: ${err.toString()}`));
-  app.set('redisClient', client);
 
   // helmet guards
   app.use(helmet({
@@ -61,14 +43,14 @@ exports.configure = function configure(app) {
   app.use(express.json({ limit : '8mb' }));
   app.use(express.urlencoded({ extended : false }));
 
-  // this will disable the session from expiring on the server (redis-session)
+  // this will disable the session from expiring on the server
   // during development
   const disableTTL = !isProduction;
 
   // stores session in a file store so that server restarts do not interrupt
   // client sessions.
   const sess = {
-    store : new RedisStore({ disableTTL, client }),
+    store : new SQLiteStore({ disableTTL, db : process.env.SQLITE_DB_FILE }),
     secret            : process.env.SESS_SECRET,
     resave            : false,
     saveUninitialized : false,

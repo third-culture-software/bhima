@@ -89,6 +89,7 @@
   "dependencies": {
     "@ima-worldhealth/coral": "^5.1.2",
     "@ima-worldhealth/tree": "^2.6.0",
+    "@third-culture-software/express-sqlite": "^0.0.1",
     "@types/angular": "^1.8.9",
     "@uirouter/angularjs": "^1.1.1",
     "@uirouter/core": "^6.1.1",
@@ -112,7 +113,6 @@
     "caniuse-lite": "^1.0.30001812",
     "chart.js": "^4.5.1",
     "chartjs-plugin-datalabels": "^2.2.0",
-    "connect-redis": "^10.0.0",
     "cron": "^4.4.0",
     "cross-env": "^10.1.0",
     "csv": "^6.6.4",
@@ -140,7 +140,6 @@
     "ngstorage": "^0.3.11",
     "nodemailer": "^10.6.0",
     "p-retry": "^9.0.0",
-    "redis": "^6.2.1",
     "typeface-open-sans": "^1.1.13",
     "ui-select": "0.17.1",
     "use-strict": "^1.0.1",
@@ -194,5 +193,8 @@
     "rewire": "^9.0.1",
     "typescript": "^5.9.3"
   },
-  "homepage": "https://docs.bhi.ma"
+  "homepage": "https://docs.bhi.ma",
+  "allowScripts": {
+    "argon2@0.45.3": true
+  }
 }
