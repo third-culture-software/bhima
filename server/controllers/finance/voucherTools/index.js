@@ -1,16 +1,14 @@
 /**
  * @module finacne/voucherTools
- *
  * @description
  * A collection of utilities for automating common financial transactions
  * making use of generating voucher documents.
- *
  * @requires db
  * @requires journal
  * @requires vouchers
  * @requires transactions
  */
-const debug = require('debug')('voucherTools');
+const debug = require('debug')('bhima:finance:voucherTools');
 const db = require('../../../lib/db');
 
 const journal = require('../journal');
@@ -21,9 +19,9 @@ exports.correct = correct;
 
 /**
  * POST /journal/:uuid/correct
- *
- * @method correct
- *
+ * @param req
+ * @param res
+ * @function correct
  * @description
  * Create two vouchers creating a mistake in an already posted transaction. The
  * first voucher reverses the original transaction and the second creates a
@@ -63,6 +61,12 @@ async function correct(req, res) {
 // correction
 // Array of rows that should make up the voucher items, these rows can differ from the original
 // transaction amounts
+/**
+ *
+ * @param transactionDetails
+ * @param correction
+ * @param userId
+ */
 async function correctTransaction(transactionDetails, correction, userId) {
   const actions = {};
   const transactionUuid = transactionDetails.record_uuid;
@@ -116,6 +120,10 @@ async function correctTransaction(transactionDetails, correction, userId) {
 
 // custom internal error handler to allow multiple transactions across seperate
 // server controllers without bundling them all in the same database transaction
+/**
+ *
+ * @param actions
+ */
 async function correctionErrorHandler(actions) {
   // @TODO(sfount) cleaning up after transactions/ creations turned out to be a lot
   //               more involved than I had originally anticipated
@@ -162,6 +170,10 @@ async function correctionErrorHandler(actions) {
 }
 
 // get full voucher information for both the reversal voucher and the correction voucher
+/**
+ *
+ * @param correctionActions
+ */
 function _fetchCorrectionVoucherDetails(correctionActions) {
   const details = {};
   return vouchers.lookupVoucher(correctionActions.reversal.uuid)

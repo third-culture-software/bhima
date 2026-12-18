@@ -1,4 +1,4 @@
-const debug = require('debug')('barcode');
+const debug = require('debug')('bhima:barcode');
 
 const db = require('./db');
 const BadRequest = require('./errors/BadRequest');

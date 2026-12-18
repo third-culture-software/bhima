@@ -1,15 +1,14 @@
 /**
- * @method commitmentByEmployee
+ * @function commitmentByEmployee
  *
  * This method makes it possible to edit the transactions relating to the payroll of employees
  * individually by employee, these are the transactions below the engagement,
  * the withholding as well as the social charges on the remuneration.
- *
  * @requires lib/util
  * @requires lib/db
  */
 
-const debug = require('debug')('payroll:commitmentsByEmployee');
+const debug = require('debug')('bhima:payroll:commitmentsByEmployee');
 const db = require('../../../lib/db');
 const common = require('./common');
 
@@ -20,6 +19,13 @@ const { calculateEmployeePension } = require('./calculateEmployeePension');
 
 const COMMITMENT_TYPE_ID = 15;
 
+/**
+ *
+ * @param employees
+ * @param rubrics
+ * @param configuration
+ * @param exchangeRates
+ */
 function commitmentByEmployee(employees, rubrics, configuration, exchangeRates) {
   const transactions = [];
 

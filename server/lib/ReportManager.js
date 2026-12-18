@@ -16,7 +16,7 @@
  * @requires lib/db
  */
 
-const debug = require('debug')('ReportManager');
+const debug = require('debug')('bhima:ReportManager');
 const osPaths = require('env-paths').default('bhima');
 const path = require('node:path');
 const datauri = require('datauri');

@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 
 const moment = require('moment');
-const debug = require('debug')('util');
+const debug = require('debug')('bhima:util');
 const { parse } = require('csv/sync');
 const { randomUUID } = require('node:crypto');
 

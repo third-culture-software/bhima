@@ -1,13 +1,12 @@
 /**
  * @description PAYROLL SETTINGS
- *
  * @requires db
  * @requires EmployeeData
  * @requires Exchange
  * @requires util
  */
 const moment = require('moment');
-const debug = require('debug')('payroll:payrollSettings');
+const debug = require('debug')('bhima:payroll:payrollSettings');
 
 const db = require('../../../lib/db');
 const EmployeeData = require('../employees');
@@ -27,6 +26,17 @@ const setHolidayPaymentSQL = `INSERT INTO holiday_payment (holiday_id, holiday_n
  
 const setOffDayPaymentSQL = `INSERT INTO offday_payment (offday_id, offday_percentage, payment_uuid, label, value) VALUES ?`;
 
+/**
+ *
+ * @param employees
+ * @param periodData
+ * @param rubrics
+ * @param exchange
+ * @param enterpriseId
+ * @param currencyId
+ * @param enterpriseCurrencyId
+ * @param payrollConfigurationId
+ */
 function setConfig(
   employees, periodData, rubrics, exchange, enterpriseId,
   currencyId, enterpriseCurrencyId, payrollConfigurationId,
@@ -93,10 +103,10 @@ function setConfig(
     const yearsOfSeniority = moment(periodData.dateTo).diff(moment(employee.hiring_date), 'years');
 
     /**
-    * Some institutions allocate a percentage of the daily salary for off-day and holiday payments.
-    * The rate is calculated by determining the equivalent value of the daily wage based on
-    * the specified percentage for off-days or holidays.
-    */
+     * Some institutions allocate a percentage of the daily salary for off-day and holiday payments.
+     * The rate is calculated by determining the equivalent value of the daily wage based on
+     * the specified percentage for off-days or holidays.
+     */
     let offDaysCost = 0;
     const offDaysElements = offDays.map(offDay => {
       const offDaysValue = (dailySalary * offDay.percent_pay) / 100;
@@ -131,12 +141,12 @@ function setConfig(
     const automaticRubric = (coefficient, variables) => variables.reduce((total, next) => total * next, coefficient);
 
     /**
-    * Recalculates the base salary to account for holiday or vacation periods.
-    * If the percentages for these periods are 100% of the base salary,
-    * the base salary remains unchanged, as defined in the grade table.
-    *
-    * The total costs include the working day cost, off-day cost, and holiday cost.
-    */
+     * Recalculates the base salary to account for holiday or vacation periods.
+     * If the percentages for these periods are 100% of the base salary,
+     * the base salary remains unchanged, as defined in the grade table.
+     *
+     * The total costs include the working day cost, off-day cost, and holiday cost.
+     */
     const totalCosts = workingDayCost + offDaysCost + holidaysCost;
 
     debug(`Computed the working day cost as ${workingDayCost}.`);

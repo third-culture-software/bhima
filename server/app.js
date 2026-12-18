@@ -58,7 +58,7 @@ function start(options = {}) {
 }
 
 /**
- * Gracefully closes the server and the redis client backing sessions.
+ * Gracefully closes the server .
  * @param httpServer
  */
 async function stop(httpServer) {
@@ -67,9 +67,6 @@ async function stop(httpServer) {
       httpServer.close((err) => (err ? reject(err) : resolve()));
     });
   }
-
-  const redisClient = app.get('redisClient');
-  if (redisClient?.isOpen) await redisClient.quit();
 }
 
 process.on('uncaughtException', (e) => { debug('%o', e); process.exit(1); });

@@ -1,4 +1,4 @@
-const debug = require('debug')('payroll:commitments:taxes');
+const debug = require('debug')('bhima:payroll:commitments:taxes');
 const util = require('../../../lib/util');
 const db = require('../../../lib/db');
 const common = require('./common');
@@ -9,14 +9,16 @@ const PAYROLL_TAX_TYPE_ID = 17;
 const DECIMAL_PRECISION = 2;
 
 /**
-  * @function calculateEmployeePayrollTaxes
-  *
-  * @description
-  * Filters rubrics for payroll tax rubrics and creates the vouchers and transactions that apply to those
-  * kinds of rubrics. Returns an array of transactions.
-  *
-  * The options parameter should contain "lang", "sharedI18nProps" and "sharedVoucherProps"
-  */
+ * @param employee
+ * @param rubrics
+ * @param options
+ * @function calculateEmployeePayrollTaxes
+ * @description
+ * Filters rubrics for payroll tax rubrics and creates the vouchers and transactions that apply to those
+ * kinds of rubrics. Returns an array of transactions.
+ *
+ * The options parameter should contain "lang", "sharedI18nProps" and "sharedVoucherProps"
+ */
 function calculateEmployeePayrollTaxes(employee, rubrics, options = {}) {
   // get only the employee payroll taxes for this employee's UUID.
   const employeePayrollTaxRubrics = rubrics.filter(common.isPayrollTaxRubric);

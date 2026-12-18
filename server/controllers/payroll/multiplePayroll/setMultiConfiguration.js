@@ -2,18 +2,22 @@
  * @description
  * This controller initializes the payment configuration for multiple employees simultaneously. It calculates
  * the necessary data, including the values of the rubrics defined individually for each employee.
- *
  * @requires debug
  * @requires db
  * @requires Exchange
  * @requires payrollSettings
  */
 
-const debug = require('debug')('payroll:setMultiConfiguration');
+const debug = require('debug')('bhima:payroll:setMultiConfiguration');
 const db = require('../../../lib/db');
 const Exchange = require('../../finance/exchange');
 const payrollSettings = require('./payrollSettings');
 
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function config(req, res) {
   const { employees, currencyId } = req.body.data;
 

@@ -14,8 +14,6 @@ packages:
   - ufw
   - fail2ban
   - build-essential
-  - redis-server
-  - redis-tools
   - uuid
   - jq
   - unzip
