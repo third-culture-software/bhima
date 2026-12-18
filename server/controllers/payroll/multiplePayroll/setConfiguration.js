@@ -5,7 +5,7 @@
  * @requires util
  */
 
-const debug = require('debug')('payroll:multiplePayroll:setConfiguration');
+const debug = require('debug')('bhima:payroll:multiplePayroll:setConfiguration');
 const moment = require('moment');
 const db = require('../../../lib/db');
 const Exchange = require('../../finance/exchange');

@@ -1,4 +1,4 @@
-const debug = require('debug')('payroll:commitments:benefits');
+const debug = require('debug')('bhima:payroll:commitments:benefits');
 const db = require('../../../lib/db');
 const util = require('../../../lib/util');
 const common = require('./common');
@@ -6,18 +6,21 @@ const common = require('./common');
 const DECIMAL_PRECISION = 2;
 
 /**
-  * @function calculateEmployeeBenefits
-  *
-  * @description
-  * Filters rubrics for benefits rubrics and creates the vouchers and transactions that apply to those
-  * kinds of rubrics. Returns an array of arrays to be added to the voucher_item portion of the commitment
-  * transaction.
-  *
-  * NOTE(@jniles) - for some reason, benefits are included in the same voucher as the base salary "commitment".  This
-  * is why we have the "salaryVoucherUuid" as a parameter here.
-  *
-  * The options parameter should contain "lang", "sharedI18nProps" and "sharedVoucherProps"
-  */
+ * @param employee
+ * @param rubrics
+ * @param salaryVoucherUuid
+ * @param options
+ * @function calculateEmployeeBenefits
+ * @description
+ * Filters rubrics for benefits rubrics and creates the vouchers and transactions that apply to those
+ * kinds of rubrics. Returns an array of arrays to be added to the voucher_item portion of the commitment
+ * transaction.
+ *
+ * NOTE(@jniles) - for some reason, benefits are included in the same voucher as the base salary "commitment".  This
+ * is why we have the "salaryVoucherUuid" as a parameter here.
+ *
+ * The options parameter should contain "lang", "sharedI18nProps" and "sharedVoucherProps"
+ */
 function calculateEmployeeBenefits(employee, rubrics, salaryVoucherUuid, options = {}) {
   const benefits = rubrics.filter(common.isBenefitRubric);
 

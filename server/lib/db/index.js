@@ -3,7 +3,7 @@ const process = require('node:process');
 const mysql = require('mysql2/promise');
 const uuidParse = require('uuid-parse');
 const moment = require('moment');
-const debug = require('debug')('db');
+const debug = require('debug')('bhima:db');
 
 const Transaction = require('./transaction');
 const { uuid, isString, isDate } = require('../util');

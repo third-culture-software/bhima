@@ -10,7 +10,7 @@
  * @requires debug
  */
 
-const debug = require('debug')('app');
+const debug = require('debug')('bhima:app');
 const upload = require('../lib/uploader');
 
 // unclassified routes

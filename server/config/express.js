@@ -12,8 +12,8 @@ const SQLiteStore = require('@third-culture-software/express-sqlite')(session);
 const morgan = require('morgan');
 const helmet = require('helmet');
 
-const debug = require('debug')('app');
-const debugHTTP = require('debug')('http');
+const debug = require('debug')('bhima:app');
+const debugHTTP = require('debug')('bhima:http');
 const access = require('./access');
 const interceptors = require('./interceptors');
 const uploads = require('../lib/uploader');

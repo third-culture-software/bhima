@@ -11,7 +11,7 @@
  * @requires BadRequest
  */
 
-const debugDB = require('debug')('db:errors');
+const debugDB = require('debug')('bhima:db:errors');
 const debug = require('debug')('bhima:errors');
 const { BadRequest } = require('../lib/errors');
 

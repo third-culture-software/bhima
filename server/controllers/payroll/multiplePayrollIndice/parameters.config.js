@@ -5,7 +5,7 @@
  * filter.
  */
 const moment = require('moment');
-const debug = require('debug')('payroll:indice');
+const debug = require('debug')('bhima:payroll:indice');
 const { BadRequest } = require('../../../lib/errors');
 const db = require('../../../lib/db');
 const util = require('../../../lib/util');

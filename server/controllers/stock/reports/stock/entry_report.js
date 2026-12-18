@@ -2,7 +2,7 @@ const {
   db, util, ReportManager, STOCK_ENTRY_REPORT_TEMPLATE,
 } = require('../common');
 
-const debug = require('debug')('reports:stock:entry')
+const debug = require('debug')('bhima:reports:stock:entry')
 const Exchange = require('../../../finance/exchange');
 
 const FromPurchase = require('./entry/entryFromPurchase');
