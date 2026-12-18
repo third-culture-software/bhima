@@ -1,4 +1,4 @@
-const debug = require('debug')('payroll:commitments:pension');
+const debug = require('debug')('bhima:payroll:commitments:pension');
 const util = require('../../../lib/util');
 const db = require('../../../lib/db');
 const common = require('./common');
@@ -6,17 +6,20 @@ const common = require('./common');
 const DECIMAL_PRECISION = 2;
 
 /**
-  * @function calculateEmployeePension
-  *
-  * @description
-  * Filters rubrics for pension rubrics and creates the vouchers and transactions that apply to those
-  * kinds of rubrics. Returns an array of transactions.description
-  *
-  * Requires the `txnTypeId` parameter since the transaction type for pension funds is user-configurable.
-  * TODO(@jniles) - review this decision.  Maybe our default transaction types should account for this.
-  *
-  * The options parameter should contain "lang", "sharedI18nProps" and "sharedVoucherProps".
-  */
+ * @param employee
+ * @param rubrics
+ * @param txnTypeId
+ * @param options
+ * @function calculateEmployeePension
+ * @description
+ * Filters rubrics for pension rubrics and creates the vouchers and transactions that apply to those
+ * kinds of rubrics. Returns an array of transactions.description
+ *
+ * Requires the `txnTypeId` parameter since the transaction type for pension funds is user-configurable.
+ * TODO(@jniles) - review this decision.  Maybe our default transaction types should account for this.
+ *
+ * The options parameter should contain "lang", "sharedI18nProps" and "sharedVoucherProps".
+ */
 function calculateEmployeePension(employee, rubrics, txnTypeId, options = {}) {
   const employeePension = rubrics.filter(common.isPensionFundRubric);
 

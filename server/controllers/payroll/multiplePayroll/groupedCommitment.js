@@ -1,23 +1,22 @@
 /**
- * @method groupedCommitment
+ * @function groupedCommitment
  *
  * This method makes it possible to edit the transactions relating to the payroll of the employees
  * while grouping the expense accounts by Cost Center,
  * with this method the system will generate only a few transaction transactions for the whole institution,
  * based on the type of rubrics being applied.  For example, there will be one bulk salary transaction,
  * a bulk taxes transaction, a bulk benefits transaction, and so forth.
- *
  * @requires lib/util
  * @requires lib/db
  */
 
 /**
  * Some additional terminology:
- *   * Repartition du fonds de retraite - pension fund allocation
- *   * Charges Sociales sur la remuneration - payroll taxes.
+ *   Repartition du fonds de retraite - pension fund allocation
+ *   Charges Sociales sur la remuneration - payroll taxes.
  */
 
-const debug = require('debug')('payroll:groupedCommitments');
+const debug = require('debug')('bhima:payroll:groupedCommitments');
 const util = require('../../../lib/util');
 const db = require('../../../lib/db');
 const commitmentFunction = require('./commitmentFunction');
@@ -28,6 +27,18 @@ const WITHHOLDING_TYPE_ID = 16;
 const CHARGES_TYPE_ID = 17;
 const DECIMAL_PRECISION = 2;
 
+/**
+ *
+ * @param employees
+ * @param rubrics
+ * @param rubricsConfig
+ * @param configuration
+ * @param exchangeRates
+ * @param accountsCostCenter
+ * @param costBreakDown
+ * @param SalaryByCostCenter
+ * @param pensionFundCostBreakDown
+ */
 function groupedCommitments(employees, rubrics, rubricsConfig, configuration,
   exchangeRates, accountsCostCenter, costBreakDown, SalaryByCostCenter, pensionFundCostBreakDown) {
 

@@ -2,7 +2,7 @@ const {
   db, util, ReportManager, STOCK_EXIT_REPORT_TEMPLATE,
 } = require('../common');
 
-const debug = require('debug')('reports:stock:exit')
+const debug = require('debug')('bhima:reports:stock:exit')
 const Exchange = require('../../../finance/exchange');
 
 const ToPatient = require('./exit/exitToPatient');

@@ -1,11 +1,15 @@
 /**
-* Rubrics Configuration Controller
-*
-* This controller exposes an API for reading and writing rubric configurations for payroll.
-*/
-const debug = require('debug')('payroll:rubric:configuration');
+ * Rubrics Configuration Controller
+ *
+ * This controller exposes an API for reading and writing rubric configurations for payroll.
+ */
+const debug = require('debug')('bhima:payroll:rubric:configuration');
 const db = require('../../../lib/db');
 
+/**
+ *
+ * @param id
+ */
 async function lookupRubricConfig(id) {
   const sql = `SELECT id, label FROM config_rubric WHERE id = ?`;
 
@@ -22,6 +26,11 @@ async function lookupRubricConfig(id) {
 }
 
 // Lists the Payroll RubricConfigs
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function list(req, res) {
   const sql = `SELECT id, label FROM config_rubric;`;
 
@@ -30,10 +39,12 @@ async function list(req, res) {
 }
 
 /**
-* GET /payroll/rubric_config/:id
-*
-* Returns the detail of a single RubricConfig
-*/
+ * GET /payroll/rubric_config/:id
+ *
+ * Returns the detail of a single RubricConfig
+ * @param req
+ * @param res
+ */
 async function detail(req, res) {
   const { id } = req.params;
 
@@ -42,6 +53,11 @@ async function detail(req, res) {
 }
 
 // POST /payroll/rubric_config
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function create(req, res) {
   const { label, items } = req.body;
 
@@ -65,6 +81,11 @@ async function create(req, res) {
 }
 
 // PUT /payroll/rubric_config/:id
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function update(req, res) {
   const sql = `UPDATE config_rubric SET ? WHERE id = ?;`;
 
@@ -93,6 +114,11 @@ async function update(req, res) {
 }
 
 // DELETE /payroll/rubric_config/:id
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function del(req, res) {
 
   // check to see if the rubric configuration exists

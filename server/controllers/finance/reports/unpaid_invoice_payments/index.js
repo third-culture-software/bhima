@@ -1,4 +1,4 @@
-const debug = require('debug')('bhima:reports:unpaid_invoice_payments');
+const debug = require('debug')('bhima:finance:reports:unpaid_invoice_payments');
 const db = require('../../../../lib/db');
 const util = require('../../../../lib/util');
 const Exchange = require('../../exchange');
@@ -16,6 +16,11 @@ const DEFAULT_OPTIONS = {
 exports.document = build;
 exports.reporting = reporting;
 
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function build(req, res) {
   const { dateTo, serviceUuid } = req.query;
   const currencyId = Number(req.query.currencyId);
@@ -62,6 +67,11 @@ async function build(req, res) {
   res.set(compiled.headers).send(compiled.report);
 }
 
+/**
+ *
+ * @param options
+ * @param session
+ */
 async function reporting(options, session) {
   const qs = Object.assign(options, DEFAULT_OPTIONS);
   const metadata = structuredClone(session);
@@ -72,12 +82,12 @@ async function reporting(options, session) {
 }
 
 /**
-  * @function getUnbalancedInvoices
-  *
-  * @description
-  * Gets a matrix of all unbalanced invoices by debtor group.  It explicitly ignores the
-  * reversed invoices since they should be balanced anyway.
-  */
+ * @param options
+ * @function getUnbalancedInvoices
+ * @description
+ * Gets a matrix of all unbalanced invoices by debtor group.  It explicitly ignores the
+ * reversed invoices since they should be balanced anyway.
+ */
 async function getUnbalancedInvoices(options) {
   const exchange = await Exchange.getExchangeRate(
     options.enterprise.id, options.currencyId, new Date(options.dateTo),

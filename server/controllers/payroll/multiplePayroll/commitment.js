@@ -1,16 +1,15 @@
 /**
- * @method commitment
+ * @function commitment
  *
  * This method allows you to browse the list of employees as well as the different Rubrics
  * associated with its employees to return transactions to executes in order to pass
  * the accounting transactions for the wage commitments.
- *
  * @requires debug
  * @requires lib/util
  * @requires lib/db
  */
 
-const debug = require('debug')('payroll:commitments');
+const debug = require('debug')('bhima:payroll:commitments');
 const util = require('../../../lib/util');
 const db = require('../../../lib/db');
 
@@ -23,8 +22,13 @@ const WITHHOLDING_TYPE_ID = 16;
 const PAYROLL_TAXES_TYPE_ID = 17;
 
 /**
+ * @param employees
+ * @param rubrics
+ * @param rubricsConfig
+ * @param configuration
+ * @param exchangeRates
+ * @param accountsCostCenter
  * @function commitments
- *
  * @description
  * This is the default commitment function for configuring payroll.  It is called by the makeCommitment()
  * function.

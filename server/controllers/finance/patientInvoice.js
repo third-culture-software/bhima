@@ -3,7 +3,7 @@
  * @module controllers/finance/patientInvoice
  */
 
-const debug = require('debug')('patientInvoice');
+const debug = require('debug')('bhima:finance:patientInvoice');
 const { uuid } = require('../../lib/util');
 
 const BadRequest = require('../../lib/errors/BadRequest');
