@@ -1,4 +1,4 @@
-const debug = require('debug')('app');
+const debug = require('debug')('bhima:app');
 const JWTConfig = require('./jwt');
 const { Unauthorized } = require('../lib/errors');
 const { loadSessionInformation } = require('../controllers/auth');

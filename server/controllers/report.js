@@ -16,7 +16,7 @@
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const debug = require('debug')('reports');
+const debug = require('debug')('bhima:reports');
 const moment = require('moment');
 
 const db = require('../lib/db');

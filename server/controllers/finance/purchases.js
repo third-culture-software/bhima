@@ -10,7 +10,7 @@
  * @requires debug
  */
 
-const debug = require('debug')('bhima:purchases');
+const debug = require('debug')('bhima:finance:purchases');
 const { uuid } = require('../../lib/util');
 const db = require('../../lib/db');
 const barcode = require('../../lib/barcode');

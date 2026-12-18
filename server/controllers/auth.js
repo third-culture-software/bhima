@@ -9,7 +9,7 @@
  * @requires lib/errors/Unauthorized
  */
 
-const debug = require('debug')('app');
+const debug = require('debug')('bhima:app');
 const JWTConfig = require('../config/jwt');
 const db = require('../lib/db');
 const Unauthorized = require('../lib/errors/Unauthorized');

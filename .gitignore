@@ -4,6 +4,8 @@
 .idea/*
 *~
 
+sessions.db
+
 # ignore lock file until it works with npm < version 5
 #package-lock.json
 

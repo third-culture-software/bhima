@@ -11,10 +11,9 @@ Ce guide vous permettra de vous familiariser avec bhima localement. Veuillez not
 Avant de commencer le processus d'installation, assurez-vous que toutes les dépendances bhima sont installées localement. Nous ne testons que sous Linux. Il est donc préférable d’utiliser une version de Linux que vous connaissez bien. Assurez-vous d'avoir la version récente de:
 
 1. [MySQL 8.4 LTS](http://dev.mysql.com/downloads/)
-2. [Redis](https://redis.io)
-3. [cURL](https://curl.haxx.se/)
-4. [Node.js](https://nodejs.org/en/) \(nous vous recommandons d’utiliser le [gestionnaire de version de node](https://github.com/creationix/nvm) sous Linux. Notez que nous ne testons que sur des versions stables. et bord \).
-5. [Git](https://git-scm.com/downloads)
+2. [cURL](https://curl.haxx.se/)
+3. [Node.js](https://nodejs.org/en/) \(nous vous recommandons d’utiliser le [gestionnaire de version de node](https://github.com/creationix/nvm) sous Linux. Notez que nous ne testons que sur des versions stables. et bord \).
+4. [Git](https://git-scm.com/downloads)
 
 ### Instructions détaillées sur l'installation des dépendances pour Ubuntu \(vérifiées/installées spécifiquement avec VirtualBox\)
 
@@ -24,9 +23,6 @@ sudo apt-get update
 
 #Installer MySQL avec la commande suivante:
 sudo apt-get install mysql-server
-
-# Exécutez les commandes suivantes pour installer Redis:
-sudo apt-get install redis-server
 
 # Exécutez les commandes suivantes pour installer curl:
 sudo apt-get install curl

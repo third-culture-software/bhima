@@ -13,10 +13,9 @@ This guide will get you up and running with bhima locally. Please note that bhim
 Before you begin the installation process, please make sure you have all the bhima dependencies installed locally. We only test on Linux, so your best bet is to use a Linux flavor you are familiar with. Please make sure you have recent version of:
 
 1. [MySQL 8.4 LTS](http://dev.mysql.com/downloads/)
-2. [Redis](https://redis.io)
-3. [cURL](https://curl.haxx.se/)
-4. [Node.js](https://nodejs.org/en/) \(Note that we only test on stable and edge\).
-5. [Git](https://git-scm.com/downloads)
+2. [cURL](https://curl.haxx.se/)
+3. [Node.js](https://nodejs.org/en/) \(Note that we only test on stable and edge\).
+4. [Git](https://git-scm.com/downloads)
 
 ### Detailed dependency installation instructions for Ubuntu
 
@@ -32,9 +31,6 @@ sudo apt-get install -y git
 # Install MySQL with the following command:
 # (On Debian 12, check [Installing MySQL on Debian](https://www.digitalocean.com/community/tutorials/how-to-install-the-latest-mysql-on-debian-10) )
 sudo apt-get install -y mysql-server
-
-# Run the following commands to install Redis:
-sudo apt-get install redis-server
 
 # Run the following commands to install curl:
 sudo apt-get install curl
@@ -164,12 +160,6 @@ docker run --name mysql -p 3306:3306  \
 ```
 
 This will start a MySQL server that listens on port 3306 (the default MySQL port) on your localhost.  Additionally, you have to set `DB_HOST` in the `.env` file to `127.0.0.1`, leaving it to `localhost` will make the `mysql` command trying to connect via socket, what is not possible when using Docker.
-
-Note that you can also run redis using Docker if you prefer:
-
-```bash
-docker run --name redis -p 6379:6379 -d redis
-```
 
 If you have already a MySQL server running on port 3306 of your local machine, start Docker without the port-forwarding (`-p 3306:3306`), use `docker inspect mysql` to find the IP of the container and use that IP in the `.env` file as `DB_HOST`.
 

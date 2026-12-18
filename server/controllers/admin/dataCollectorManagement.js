@@ -1,15 +1,19 @@
 /**
-* Data Collector Management Controller
-*
-* This controller exposes an API to the client for reading and writing Data Collector Management
-*/
+ * Data Collector Management Controller
+ *
+ * This controller exposes an API to the client for reading and writing Data Collector Management
+ */
 
-const debug = require('debug')('controller:dataCollectorManagement');
+const debug = require('debug')('bhima:dataCollectorManagement');
 const db = require('../../lib/db');
 const NotFound = require('../../lib/errors/NotFound');
 const FilterParser = require('../../lib/filter');
 
 // GET /data_collector_management
+/**
+ *
+ * @param id
+ */
 function lookupDataCollectorManagement(id) {
   const sql = `
     SELECT id, label, description, version_number, color, is_related_patient, include_patient_data
@@ -21,6 +25,11 @@ function lookupDataCollectorManagement(id) {
 }
 
 // List
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function list(req, res) {
   const filters = new FilterParser(req.query);
 
@@ -64,10 +73,12 @@ async function list(req, res) {
 }
 
 /**
-* GET /data_collector_management/:ID
-*
-* Returns the detail of a single data_collector_management
-*/
+ * GET /data_collector_management/:ID
+ *
+ * Returns the detail of a single data_collector_management
+ * @param req
+ * @param res
+ */
 async function detail(req, res) {
   const { id } = req.params;
 
@@ -77,6 +88,11 @@ async function detail(req, res) {
 }
 
 // POST /data_collector_management
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function create(req, res) {
   const sql = `INSERT INTO data_collector_management SET ?`;
   const data = req.body;
@@ -86,6 +102,11 @@ async function create(req, res) {
 }
 
 // PUT /data_collector_management /:id
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function update(req, res) {
   const sql = `UPDATE data_collector_management SET ? WHERE id = ?;`;
 
@@ -96,6 +117,11 @@ async function update(req, res) {
 }
 
 // DELETE /data_collector_management/:id
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function remove(req, res) {
   const sql = `DELETE FROM data_collector_management WHERE id = ?;`;
 

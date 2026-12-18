@@ -1,6 +1,5 @@
 /**
  * @module Accounts
- *
  * @description
  * Implements CRUD operations on the Account entity.
  *
@@ -11,10 +10,8 @@
  *  POST   /accounts
  *  PUT    /accounts/:id
  *  DELETE /accounts/:id
- *
  * @todo - move away from calling lookup() before action.  This is an
  * unnecessary database request.
- *
  * @requires lib/db
  * @requires lib/errors/NotFound
  * @requires lib/errors/BadRequest
@@ -24,7 +21,7 @@
  * @requires accounts
  */
 
-const debug = require('debug')('accounts');
+const debug = require('debug')('bhima:accounts');
 const db = require('../../../lib/db');
 const { NotFound, BadRequest } = require('../../../lib/errors');
 const types = require('./types');
@@ -38,8 +35,9 @@ const FilterParser = require('../../../lib/filter');
 const utility = require('./utility');
 
 /**
- * @method create
- *
+ * @param req
+ * @param res
+ * @function create
  * @description
  * Create a new account entity in the database.
  *
@@ -59,8 +57,8 @@ async function create(req, res) {
 }
 
 /**
+ * @param id
  * @function lookupCostCenterByAccountId
- *
  * @description
  * Retrieves a cost center by account id.
  */
@@ -69,14 +67,20 @@ async function lookupCostCenterByAccountId(id) {
   return cc;
 }
 
+/**
+ *
+ * @param req
+ * @param res
+ */
 async function lookupCostCenter(req, res) {
   const id = await lookupCostCenterByAccountId(req.params.id);
   res.status(200).json({ id });
 }
 
 /**
- * @method update
- *
+ * @param req
+ * @param res
+ * @function update
  * @description
  * Updates an account in the database.
  *
@@ -96,8 +100,9 @@ async function update(req, res) {
 }
 
 /**
- * @method remove
- *
+ * @param req
+ * @param res
+ * @function remove
  * @description
  * Removes an account in the database.
  *
@@ -122,8 +127,9 @@ async function remove(req, res) {
 }
 
 /**
- * @method list
- *
+ * @param req
+ * @param res
+ * @function list
  * @description
  * Lists all accounts in the database.
  *
@@ -163,8 +169,9 @@ async function list(req, res) {
 }
 
 /**
- * @method detail
- *
+ * @param req
+ * @param res
+ * @function detail
  * @description
  * Retrieves the details of a single account from the database by its id.
  *
@@ -176,12 +183,12 @@ async function detail(req, res) {
 }
 
 /**
- * @method getBalance
- *
+ * @param req
+ * @param res
+ * @function getBalance
  * @description
  * Returns the current balance of an account by query the entire freakin'
  * posting journal.
- *
  * @todo - use period totals
  *
  * GET /accounts/:id/balance
@@ -227,7 +234,9 @@ async function getBalance(req, res) {
 }
 
 /**
- * @method getAnnualBalance
+ * @param req
+ * @param res
+ * @function getAnnualBalance
  *
  * GET /accounts/:id/balance/:fiscalYearId
  */
@@ -263,7 +272,6 @@ async function getAnnualBalance(req, res) {
  * WARNING: This API uses the period_total table.  It is necessary
  * to update the period_total table before calling this function by
  * using the zRecalculatePeriodTotals() SQL procedure.
- *
  * @param {object} req - the request object
  * @param {object} res - the response object
  * @returns {Array} an array of the account balances for all accounts
@@ -290,8 +298,9 @@ async function getAllAnnualBalances(req, res) {
 }
 
 /**
+ * @param req
+ * @param res
  * @function getOpeningBalanceForPeriod
- *
  * @description
  * Computes the opening balance for an account based on the default period range
  * provided by default filters.  This is useful for registries.  If you know
@@ -341,10 +350,10 @@ async function getOpeningBalanceForPeriod(req, res) {
 }
 
 /**
- * @method processAccountDepth
+ * @function processAccountDepth
  * @description get the depth of an account
- * @param {array} accounts list of accounts
- * @return {array} accounts the updated list of accounts with depths
+ * @param {Array} accounts list of accounts
+ * @returns {Array} accounts the updated list of accounts with depths
  */
 function processAccountDepth(accounts) {
   // root node
@@ -365,7 +374,7 @@ function processAccountDepth(accounts) {
 /**
  * @function getChildren
  * @description return the children accounts of an account given
- * @param {array} accounts list of accounts
+ * @param {Array} accounts list of accounts
  * @param {number} parentId The parent id
  */
 function getChildren(accounts, parentId) {
@@ -383,7 +392,7 @@ function getChildren(accounts, parentId) {
 /**
  * @function flatten
  * @description return a flatten array
- * @param {array} tree list of accounts as tree
+ * @param {Array} tree list of accounts as tree
  * @param {number} depth A depth
  */
 function flatten(tree, depth) {

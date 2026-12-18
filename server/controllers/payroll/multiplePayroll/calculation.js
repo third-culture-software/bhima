@@ -3,11 +3,12 @@
  */
 const util = require('../../../lib/util');
 
-const debug = require('debug')('payroll:calculateIPRTaxRate');
+const debug = require('debug')('bhima:payroll:calculateIPRTaxRate');
 
 /**
+ * @param amount
+ * @param iprScales
  * @function calculateIPRTaxRate
- *
  * @description
  * This function is used to calculate the value of the IPR tax, and has to set the annual value of
  * the IPR base as well as the table of the different IPR brackets, and returns the calculated IPR value.
@@ -47,16 +48,13 @@ function calculateIPRTaxRate(amount, iprScales) {
 /**
  * Calculate final IPR value based on annual income, tax scales and number of children.
  * Applies children reduction, currency conversion and rounding.
- *
  * @param {number} annualCumulation - Employee annual taxable income.
- * @param {Array<Object>} iprScales - Progressive tax scales used to calculate the IPR.
+ * @param {Array<object>} iprScales - Progressive tax scales used to calculate the IPR.
  * @param {number} nbChildren - Number of dependent children.
  * @param {number} enterpriseExchangeRate - Exchange rate of the enterprise currency.
  * @param {number} iprExchangeRate - Exchange rate used for IPR calculation.
  * @param {number} DECIMAL_PRECISION - Number of decimal places for rounding.
- *
  * @returns {number} Final calculated IPR value (never negative).
- *
  * @throws {Error} If iprScales is not a valid non-empty array.
  */
 function calculateFinalIPR(

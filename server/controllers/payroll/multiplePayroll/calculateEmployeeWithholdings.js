@@ -1,4 +1,4 @@
-const debug = require('debug')('payroll:commitments:withholdings');
+const debug = require('debug')('bhima:payroll:commitments:withholdings');
 const util = require('../../../lib/util');
 const db = require('../../../lib/db');
 const common = require('./common');
@@ -8,14 +8,16 @@ const WITHHOLDING_TYPE_ID = 16;
 const DECIMAL_PRECISION = 2;
 
 /**
-  * @function calculateEmployeeWithholdings
-  *
-  * @description
-  * Filters rubrics for withholding types of rubrics and creates the vouchers and transactions that apply to those
-  * kinds of rubrics. Returns an array of transactions.
-  *
-  * The options field should contain "lang", "sharedI18nProps" and "sharedVoucherProps".
-  */
+ * @param employee
+ * @param rubrics
+ * @param options
+ * @function calculateEmployeeWithholdings
+ * @description
+ * Filters rubrics for withholding types of rubrics and creates the vouchers and transactions that apply to those
+ * kinds of rubrics. Returns an array of transactions.
+ *
+ * The options field should contain "lang", "sharedI18nProps" and "sharedVoucherProps".
+ */
 function calculateEmployeeWithholdings(employee, rubrics, options = {}) {
   const employeeRubricsWithholdings = rubrics.filter(common.isWithholdingRubric);
   debug(`Employee ${employee.display_name} has ${employeeRubricsWithholdings.length} rubric withholdings.`);

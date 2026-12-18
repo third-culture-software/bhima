@@ -5,7 +5,7 @@
  */
 const db = require('../../../lib/db');
 const NotFound = require('../../../lib/errors/NotFound');
-const debug = require('debug')('app:allocationCostCenter:automatic');
+const debug = require('debug')('bhima:finance:allocationCostCenter:automatic');
 
 /**
  *
