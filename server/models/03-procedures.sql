@@ -483,10 +483,6 @@ BEGIN
     uuid BINARY(16), balance DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
-
- DELETE FROM stage_cash_records;
- DELETE FROM stage_cash_references;
- DELETE FROM stage_cash_invoice_balances;
 END $$
 
 /*
@@ -670,6 +666,10 @@ BEGIN
       WHERE stage_cash_item.invoice_uuid = invoiceUuid AND stage_cash_item.cash_uuid = cashUuid LIMIT 1;
 
   END LOOP allocateCashPayments;
+
+  DELETE FROM stage_cash_records;
+  DELETE FROM stage_cash_references;
+  DELETE FROM stage_cash_invoice_balances;
 END $$
 
 
@@ -820,8 +820,6 @@ BEGIN
     id INTEGER,
     invoice_uuid BINARY(16)
   );
-
-  DELETE FROM stage_subsidy;
 END $$
 
 DROP PROCEDURE IF EXISTS VerifyInvoicingFeeStageTable$$
@@ -831,8 +829,6 @@ BEGIN
     id INTEGER,
     invoice_uuid BINARY(16)
   );
-
-  DELETE FROM stage_invoicing_fee;
 END $$
 
 /*
@@ -1958,7 +1954,6 @@ CREATE PROCEDURE StageTrialBalanceTransaction(
 )
 BEGIN
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_trial_balance_transaction (record_uuid BINARY(16));
-  DELETE FROM stage_trial_balance_transaction;
   INSERT INTO stage_trial_balance_transaction SET stage_trial_balance_transaction.record_uuid = record_uuid;
 END $$
 
@@ -2202,6 +2197,8 @@ BEGIN
   ) AS combined
   JOIN account ON account.id = combined.account_id
   ORDER BY account.number;
+
+  DELETE FROM stage_trial_balance_transaction;
 END $$
 
 /*
