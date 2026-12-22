@@ -168,15 +168,15 @@ BEGIN
   -- required posting values
   DECLARE cashDate DATETIME;
   DECLARE cashEnterpriseId SMALLINT;
-  DECLARE cashCurrencyId TINYINT(3) UNSIGNED;
+  DECLARE cashCurrencyId TINYINT UNSIGNED;
   DECLARE cashAmount DECIMAL(19,4);
   DECLARE enterpriseCurrencyId INT;
   DECLARE isCaution BOOLEAN;
 
   -- variables to store core set-up results
   DECLARE cashProjectId SMALLINT;
-  DECLARE currentFiscalYearId MEDIUMINT(8) UNSIGNED;
-  DECLARE currentPeriodId MEDIUMINT(8) UNSIGNED;
+  DECLARE currentFiscalYearId MEDIUMINT UNSIGNED;
+  DECLARE currentPeriodId MEDIUMINT UNSIGNED;
   DECLARE currentExchangeRate DECIMAL(19, 8);
   DECLARE transactionId VARCHAR(100);
 
@@ -307,7 +307,7 @@ BEGIN
 
     -- check if we should round or not
     -- if the remainder is 0 the invoice is payed without need for rounding
-    IF (minMonentaryUnit > ABS(remainder) && remainder <> 0) THEN
+    IF (minMonentaryUnit > ABS(remainder) AND remainder <> 0) THEN
 
       /*
         A positive remainder means that the debtor overpaid slightly and we should debit
@@ -393,9 +393,9 @@ each variable below.  It is called at the beginning of the posting process.
 */
 DROP PROCEDURE IF EXISTS StageCash$$
 CREATE PROCEDURE StageCash(
-  IN amount DECIMAL(19,4) UNSIGNED,
-  IN currency_id TINYINT(3),
-  IN cashbox_id MEDIUMINT(8) UNSIGNED,
+  IN amount DECIMAL(19,4),
+  IN currency_id TINYINT,
+  IN cashbox_id MEDIUMINT UNSIGNED,
   IN debtor_uuid BINARY(16),
   IN project_id SMALLINT UNSIGNED,
   IN date TIMESTAMP,
@@ -944,13 +944,13 @@ BEGIN
   DECLARE date DATETIME;
   DECLARE enterprise_id SMALLINT;
   DECLARE project_id SMALLINT;
-  DECLARE currency_id TINYINT(3) UNSIGNED;
+  DECLARE currency_id TINYINT UNSIGNED;
 
   -- variables to store core set-up results
-  DECLARE current_fiscal_year_id MEDIUMINT(8) UNSIGNED;
-  DECLARE current_period_id MEDIUMINT(8) UNSIGNED;
+  DECLARE current_fiscal_year_id MEDIUMINT UNSIGNED;
+  DECLARE current_period_id MEDIUMINT UNSIGNED;
   DECLARE current_exchange_rate DECIMAL(19, 8) UNSIGNED;
-  DECLARE enterprise_currency_id TINYINT(3) UNSIGNED;
+  DECLARE enterprise_currency_id TINYINT UNSIGNED;
   DECLARE transaction_id VARCHAR(100);
   DECLARE gain_account_id INT UNSIGNED;
   DECLARE loss_account_id INT UNSIGNED;
@@ -999,11 +999,11 @@ CREATE PROCEDURE PostingSetupUtil(
   IN date DATETIME,
   IN enterprise_id SMALLINT,
   IN project_id SMALLINT,
-  IN currency_id TINYINT(3) UNSIGNED,
-  OUT current_fiscal_year_id MEDIUMINT(8) UNSIGNED,
-  OUT current_period_id MEDIUMINT(8) UNSIGNED,
+  IN currency_id TINYINT UNSIGNED,
+  OUT current_fiscal_year_id MEDIUMINT UNSIGNED,
+  OUT current_period_id MEDIUMINT UNSIGNED,
   OUT current_exchange_rate DECIMAL(19, 4) UNSIGNED,
-  OUT enterprise_currency_id TINYINT(3) UNSIGNED,
+  OUT enterprise_currency_id TINYINT UNSIGNED,
   OUT transaction_id VARCHAR(100),
   OUT gain_account INT UNSIGNED,
   OUT loss_account INT UNSIGNED
@@ -1648,10 +1648,10 @@ BEGIN
   DECLARE date TIMESTAMP;
 
   -- variables to store core set-up results
-  DECLARE fiscal_year_id MEDIUMINT(8) UNSIGNED;
-  DECLARE period_id MEDIUMINT(8) UNSIGNED;
+  DECLARE fiscal_year_id MEDIUMINT UNSIGNED;
+  DECLARE period_id MEDIUMINT UNSIGNED;
   DECLARE current_exchange_rate DECIMAL(19, 8) UNSIGNED;
-  DECLARE enterprise_currency_id TINYINT(3) UNSIGNED;
+  DECLARE enterprise_currency_id TINYINT UNSIGNED;
   DECLARE transaction_id VARCHAR(100);
   DECLARE gain_account_id INT UNSIGNED;
   DECLARE loss_account_id INT UNSIGNED;
@@ -2456,7 +2456,7 @@ CREATE PROCEDURE ImportStock (
   IN stockAcquisitionDate DATE,
   IN stockFundingSource VARCHAR(100),
   IN inventoryDepreciationRate DECIMAL(18, 4),
-  IN periodId MEDIUMINT(8)
+  IN periodId MEDIUMINT
 ) BEGIN
   DECLARE existInventory TINYINT(1);
   DECLARE existLot TINYINT(1);
@@ -3106,7 +3106,7 @@ BEGIN
 
   DECLARE randomCode INT(11);
   DECLARE inventoryGroupUuid BINARY(16);
-  DECLARE inventoryTypeId TINYINT(3);
+  DECLARE inventoryTypeId TINYINT;
   DECLARE inventoryUnitId SMALLINT;
 
   SET existInventoryGroup = (SELECT IF((SELECT COUNT(`name`) AS total FROM `inventory_group` WHERE `code` = inventoryGroupName OR `name` = inventoryGroupName) > 0, 1, 0));
@@ -3348,7 +3348,7 @@ account, but when we do make guarantees, we will be able to modify this function
 */
 DROP FUNCTION IF EXISTS GetCostCenterByAccountId$$
 CREATE FUNCTION GetCostCenterByAccountId(account_id INT)
-RETURNS MEDIUMINT(8) DETERMINISTIC
+RETURNS MEDIUMINT DETERMINISTIC
 BEGIN
   RETURN (
     SELECT cost_center_id FROM account WHERE account.id = account_id
@@ -3369,7 +3369,7 @@ service, but when we do make guarantees, we will be able to modify this function
 */
 DROP FUNCTION IF EXISTS GetCostCenterByServiceUuid$$
 CREATE FUNCTION GetCostCenterByServiceUuid(service_uuid BINARY(16))
-RETURNS MEDIUMINT(8) DETERMINISTIC
+RETURNS MEDIUMINT DETERMINISTIC
 BEGIN
   RETURN (
     SELECT cost_center_id FROM service_cost_center
@@ -3387,7 +3387,7 @@ Returns the cost center id for the invoice using the service_uuid in the invoice
 */
 DROP FUNCTION IF EXISTS GetCostCenterByInvoiceUuid$$
 CREATE FUNCTION GetCostCenterByInvoiceUuid(invoice_uuid BINARY(16))
-RETURNS MEDIUMINT(8) DETERMINISTIC
+RETURNS MEDIUMINT DETERMINISTIC
 BEGIN
   RETURN (
     SELECT GetCostCenterByServiceUuid(i.service_uuid)
