@@ -169,7 +169,7 @@ BEGIN
   DECLARE cashDate DATETIME;
   DECLARE cashEnterpriseId SMALLINT;
   DECLARE cashCurrencyId TINYINT UNSIGNED;
-  DECLARE cashAmount DECIMAL(19,4);
+  DECLARE cashAmount DECIMAL(19, 8);
   DECLARE enterpriseCurrencyId INT;
   DECLARE isCaution BOOLEAN;
 
@@ -184,10 +184,10 @@ BEGIN
   DECLARE gain_account_id INT UNSIGNED;
   DECLARE loss_account_id INT UNSIGNED;
 
-  DECLARE minMonentaryUnit DECIMAL(19,4);
-  DECLARE previousInvoiceBalances DECIMAL(19,4);
+  DECLARE minMonentaryUnit DECIMAL(19, 8);
+  DECLARE previousInvoiceBalances DECIMAL(19, 8);
 
-  DECLARE remainder DECIMAL(19,4);
+  DECLARE remainder DECIMAL(19, 8);
   DECLARE lastInvoiceUuid BINARY(16);
 
   DECLARE cashPaymentOriginId SMALLINT;
@@ -393,7 +393,7 @@ each variable below.  It is called at the beginning of the posting process.
 */
 DROP PROCEDURE IF EXISTS StageCash$$
 CREATE PROCEDURE StageCash(
-  IN amount DECIMAL(19,4),
+  IN amount DECIMAL(19, 8),
   IN currency_id TINYINT,
   IN cashbox_id MEDIUMINT UNSIGNED,
   IN debtor_uuid BINARY(16),
@@ -468,19 +468,19 @@ DROP PROCEDURE IF EXISTS VerifyCashTemporaryTables$$
 CREATE PROCEDURE VerifyCashTemporaryTables()
 BEGIN
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_cash_records (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), entity_uuid BINARY(16), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), entity_uuid BINARY(16), date TIMESTAMP,
     INDEX uuid (uuid),
     INDEX entity_uuid (entity_uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_cash_references (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), entity_uuid BINARY(16), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), entity_uuid BINARY(16), date TIMESTAMP,
     INDEX uuid (uuid),
     INDEX entity_uuid (entity_uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_cash_invoice_balances (
-    uuid BINARY(16), balance DECIMAL(19, 4), date TIMESTAMP,
+    uuid BINARY(16), balance DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
 
@@ -507,7 +507,7 @@ BEGIN
   DECLARE cashEnterpriseId INT;
   DECLARE cashDebtorUuid BINARY(16);
   DECLARE enterpriseCurrencyId INT;
-  DECLARE currentExchangeRate DECIMAL(19,4);
+  DECLARE currentExchangeRate DECIMAL(19, 8);
 
   -- copy cash payment values into working variables
   SELECT cash.date, cash.currency_id, enterprise.id, enterprise.currency_id, cash.debtor_uuid
@@ -592,14 +592,14 @@ CREATE PROCEDURE WriteCashItems(
 )
 BEGIN
 
-  DECLARE cashAmount DECIMAL(19, 4);
-  DECLARE minMonentaryUnit DECIMAL(19,4);
+  DECLARE cashAmount DECIMAL(19, 8);
+  DECLARE minMonentaryUnit DECIMAL(19, 8);
 
-  DECLARE totalInvoiceCost DECIMAL(19,4);
-  DECLARE amountToAllocate DECIMAL(19,4);
-  DECLARE allocationAmount DECIMAL(19,4);
+  DECLARE totalInvoiceCost DECIMAL(19, 8);
+  DECLARE amountToAllocate DECIMAL(19, 8);
+  DECLARE allocationAmount DECIMAL(19, 8);
   DECLARE invoiceUuid BINARY(16);
-  DECLARE invoiceBalance DECIMAL(19,4);
+  DECLARE invoiceBalance DECIMAL(19, 8);
   DECLARE done INT DEFAULT FALSE;
 
   -- error condition states
@@ -724,7 +724,7 @@ every income/expense line in the invoice transaction will have
 DROP PROCEDURE IF EXISTS StageInvoice$$
 CREATE PROCEDURE StageInvoice(
   IN date DATETIME,
-  IN cost DECIMAL(19, 4) UNSIGNED,
+  IN cost DECIMAL(19, 8) UNSIGNED,
   IN description TEXT,
   IN service_uuid BINARY(16),
   IN debtor_uuid BINARY(16),
@@ -760,10 +760,10 @@ CREATE PROCEDURE StageInvoiceItem(
   IN uuid BINARY(16),
   IN inventory_uuid BINARY(16),
   IN quantity INT UNSIGNED,
-  IN transaction_price DECIMAL(19, 4),
-  IN inventory_price DECIMAL(19, 4),
-  IN debit DECIMAL(19, 4),
-  IN credit DECIMAL(19, 4),
+  IN transaction_price DECIMAL(19, 8),
+  IN inventory_price DECIMAL(19, 8),
+  IN debit DECIMAL(19, 8),
+  IN credit DECIMAL(19, 8),
   IN invoice_uuid BINARY(16)
 )
 BEGIN
@@ -858,11 +858,11 @@ CREATE PROCEDURE WriteInvoice(
 )
 BEGIN
   -- running calculation variables
-  DECLARE items_cost DECIMAL(19, 4);
-  DECLARE invoicing_fees_cost DECIMAL(19, 4);
-  DECLARE total_cost_to_debtor DECIMAL(19, 4);
-  DECLARE total_subsidy_cost DECIMAL(19, 4);
-  DECLARE total_subsidised_cost DECIMAL(19, 4);
+  DECLARE items_cost DECIMAL(19, 8);
+  DECLARE invoicing_fees_cost DECIMAL(19, 8);
+  DECLARE total_cost_to_debtor DECIMAL(19, 8);
+  DECLARE total_subsidy_cost DECIMAL(19, 8);
+  DECLARE total_subsidised_cost DECIMAL(19, 8);
 
   -- ensure that all optional entities have staging tables available, it is
   -- possible that the invoice has not invoked methods to stage subsidies and
@@ -890,9 +890,9 @@ BEGIN
 
   -- calculate invoicing fee based on total item cost
   INSERT INTO invoice_invoicing_fee (invoice_uuid, value, invoicing_fee_id)
-  SELECT 
-    p_uuid, 
-    (f.value / 100) * items_cost, 
+  SELECT
+    p_uuid,
+    (f.value / 100) * items_cost,
     f.id
   FROM invoicing_fee f
     JOIN stage_invoicing_fee sf ON f.id = sf.id
@@ -900,7 +900,7 @@ BEGIN
 
   -- total cost of all invoice items and invoicing fees
   SET invoicing_fees_cost = (
-    SELECT COALESCE(SUM(value), 0) 
+    SELECT COALESCE(SUM(value), 0)
     FROM invoice_invoicing_fee WHERE invoice_uuid = p_uuid
   );
 
@@ -1057,7 +1057,7 @@ CREATE PROCEDURE PostingJournalErrorHandler (
     IN project INT,
     IN fiscal INT,
     IN period INT,
-    IN exchange DECIMAL(19,4),
+    IN exchange DECIMAL(19, 8),
     IN posting_date DATETIME
 )
 BEGIN
@@ -1103,7 +1103,7 @@ BEGIN
 
   -- invoice variables
   DECLARE idate DATETIME;
-  DECLARE icost DECIMAL(19,4);
+  DECLARE icost DECIMAL(19, 8);
   DECLARE ientityId BINARY(16);
   DECLARE iuserId INT;
   DECLARE idescription TEXT;
@@ -1283,8 +1283,8 @@ main: BEGIN
   DECLARE v_voucher_uuid BINARY(16) DEFAULT UUID_TO_BIN(UUID());
   DECLARE v_link_type_id SMALLINT   DEFAULT 19;
   DECLARE v_account_id   INT;
-  DECLARE v_cost         DECIMAL(19,4);
-  DECLARE v_total        DECIMAL(19,4);
+  DECLARE v_cost         DECIMAL(19, 8);
+  DECLARE v_total        DECIMAL(19, 8);
 
   SELECT cost INTO v_cost
   FROM invoice WHERE uuid = p_invoice_uuid;
@@ -1350,17 +1350,17 @@ DROP PROCEDURE IF EXISTS VerifyPrepaymentTemporaryTables$$
 CREATE PROCEDURE VerifyPrepaymentTemporaryTables()
 BEGIN
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_payment_records (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_payment_references (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_payment_balances (
-    uuid BINARY(16), balance DECIMAL(19, 4), date TIMESTAMP,
+    uuid BINARY(16), balance DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
 
@@ -1744,7 +1744,7 @@ BEGIN
   DECLARE v_date          DATETIME;
   DECLARE v_project_id    SMALLINT;
 
-  -- consolidate the transactions 
+  -- consolidate the transactions
   SELECT src.kind, src.date, src.project_id
     INTO v_kind, v_date, v_project_id
   FROM (
@@ -1958,7 +1958,7 @@ CREATE PROCEDURE StageTrialBalanceTransaction(
 )
 BEGIN
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_trial_balance_transaction (record_uuid BINARY(16));
-  DELETE FROM stage_trial_balance_transaction; 
+  DELETE FROM stage_trial_balance_transaction;
   INSERT INTO stage_trial_balance_transaction SET stage_trial_balance_transaction.record_uuid = record_uuid;
 END $$
 
@@ -2298,7 +2298,7 @@ BEGIN
   DECLARE v_voucher_user_id SMALLINT;
   DECLARE v_voucher_type_id SMALLINT;
   DECLARE v_voucher_description TEXT;
-  DECLARE v_voucher_amount DECIMAL(19, 4);
+  DECLARE v_voucher_amount DECIMAL(19, 8);
   DECLARE v_currency_id TINYINT UNSIGNED;
 
   -- variables
@@ -2504,7 +2504,7 @@ CREATE PROCEDURE ImportStock (
     =======================================================================
 
     if the inventory exists we will use it, if not we will create a new one
-  */ 
+  */
   SET existInventory = (SELECT IF((SELECT COUNT(`text`) AS total FROM `inventory` WHERE `text` = inventoryText) > 0, 1, 0));
 
   IF (existInventory = 1) THEN
@@ -2540,7 +2540,7 @@ CREATE PROCEDURE ImportStock (
       =======================================================================
 
       if the lot exists we will use it, if not we will create a new one
-    */ 
+    */
     SET lotUuid = NULL;
 
     SELECT `stock_movement`.`lot_uuid` INTO lotUuid
@@ -2556,7 +2556,7 @@ CREATE PROCEDURE ImportStock (
         ===========================================================================================
         HANDLE FUNDING SOURCE
         ===========================================================================================
-      */ 
+      */
       IF (stockFundingSource IS NULL OR stockFundingSource = '' OR stockFundingSource = 'NULL') THEN
 
         SET fundingSourceUuid = NULL;
@@ -2750,7 +2750,7 @@ CREATE PROCEDURE GetAMC(
   DECLARE _sum_consumed_quantity,
           _sum_exit_quantity,
           _last_quantity,
-          _initial_quantity DECIMAL(19,4);
+          _initial_quantity DECIMAL(19, 8);
 
   DECLARE _sum_stock_day,
           _sum_consumption_day,
@@ -2761,7 +2761,7 @@ CREATE PROCEDURE GetAMC(
           _tail_days INTEGER;
 
   DECLARE _algo_def,
-          _algo_msh DECIMAL(19,4);
+          _algo_msh DECIMAL(19, 8);
 
   -- NOTE(@jniles): I am ignoring the enterprise_id for ease of use.  For full correctness,
   -- we will need to pass in the enteprise_id.  However, we always only have a single enterprise
@@ -2909,7 +2909,7 @@ CREATE PROCEDURE ComputeInventoryStockValue(
 )
 BEGIN
   DECLARE v_quantity_in_stock INT DEFAULT 0;
-  DECLARE v_wac DECIMAL(19, 4) DEFAULT 0;
+  DECLARE v_wac DECIMAL(19, 8) DEFAULT 0;
   DECLARE v_recursion_limit INT DEFAULT 0;
   DECLARE v_max_recursion INT DEFAULT 0;
 
@@ -2947,7 +2947,7 @@ BEGIN
       ) AS qty_in_stock,
       CAST(
         IF(is_exit = 0, unit_cost, 0)
-        AS DECIMAL(19, 4)
+        AS DECIMAL(19, 8)
       ) AS wac
     FROM movements
     WHERE rn = 1
@@ -3504,11 +3504,11 @@ BEGIN
   DEALLOCATE PREPARE stmt;
 END $$
 
-/* This section contains utility  procedures */ 
+/* This section contains utility  procedures */
 
 /**
- * This procedure is used exclusively in triggers to update 
- * the UUID mapping for our tables that use the project as part of 
+ * This procedure is used exclusively in triggers to update
+ * the UUID mapping for our tables that use the project as part of
  * the reference.  It saves a lot of duplicate code.
  */
 DROP PROCEDURE IF EXISTS UpdateUuidMap$$
