@@ -11,10 +11,9 @@ DELIMITER $$
   Converts a hex uuid (36 chars) into a binary uuid (16 bytes)
 */
 CREATE FUNCTION HUID(_uuid CHAR(36))
-RETURNS BINARY(16) DETERMINISTIC
+RETURNS BINARY(16) DETERMINISTIC SQL SECURITY INVOKER
   RETURN UUID_TO_BIN(_uuid);
 $$
-
 
 /*
   BUID(binaryUuid)
@@ -22,15 +21,14 @@ $$
   Converts a binary uuid (16 bytes) to dash-delimited hex UUID (36 characters).
 */
 CREATE FUNCTION BUID(b BINARY(16))
-RETURNS CHAR(36) DETERMINISTIC
+RETURNS CHAR(36) DETERMINISTIC SQL SECURITY INVOKER
 BEGIN
   RETURN BIN_TO_UUID(b);
 END
 $$
 
-
 /*
-  GetExchangeRate(enterpriseId, currencyId, date)
+  GetExchangeRate(p_enterprise_id, p_currency_id, date)
 
   Returns the current exchange rate (`rate` column) for the given currency from
   the database.  It is up to the callee to determine how to treat the rate.
@@ -39,21 +37,25 @@ $$
 
   EXAMPLE
 
-  SET currentExchangeRate = GetExchangeRate(enterpriseId, currencyId, date);
+  SET currentExchangeRate = GetExchangeRate(p_enterprise_id, p_currency_id, date);
   SET currentExchangeRate = (SELECT IF(recordCurrencyId = enterpriseCurrencyId, 1, currentExchangeRate));
 */
 CREATE FUNCTION GetExchangeRate(
-  enterpriseId INT,
-  currencyId INT,
-  date TIMESTAMP
+  p_enterprise_id SMALLINT,
+  p_currency_id INT,
+  p_date TIMESTAMP
 )
-
-RETURNS DOUBLE DETERMINISTIC
+RETURNS DECIMAL(19, 8)
+READS SQL DATA
+SQL SECURITY INVOKER
 BEGIN
   RETURN (
     SELECT e.rate FROM exchange_rate AS e
-    WHERE e.enterprise_id = enterpriseId AND e.currency_id = currencyId AND DATE(e.date) <= DATE(date)
-    ORDER BY e.date DESC LIMIT 1
+    WHERE e.enterprise_id = p_enterprise_id
+      AND e.currency_id = p_currency_id
+      AND e.date < DATE(p_date) + INTERVAL 1 DAY
+    ORDER BY e.date DESC
+    LIMIT 1
   );
 END $$
 
@@ -61,19 +63,20 @@ END $$
 Sometime we need to get the exchange rate by the project id
 */
 CREATE FUNCTION GetExchangeRateByProject(
-  projectId INT,
-  currencyId INT,
+  p_project_id SMALLINT,
+  p_currency_id INT,
   date TIMESTAMP
 )
-RETURNS DECIMAL(19, 8) DETERMINISTIC
+RETURNS DECIMAL(19, 8)
+READS SQL DATA
+SQL SECURITY INVOKER
 BEGIN
-  RETURN (SELECT GetExchangeRate(p.enterprise_id, currencyId, date) FROM project p WHERE p.id = projectId);
+  RETURN (SELECT GetExchangeRate(p.enterprise_id, p_currency_id, date) FROM project p WHERE p.id = p_project_id);
 END $$
 
 
-
 /*
-  GenerateTransactionId(projectId)
+  GenerateTransactionId(p_project_id)
 
   Returns a new transaction id to be stored in the database by scanning for used
   ids in the posting_journal and general_ledger tables.
@@ -89,27 +92,30 @@ END $$
   SET transId = SELECT GenerateTransactionid(projectid);
 */
 CREATE FUNCTION GenerateTransactionId(
-  target_project_id SMALLINT
+  p_target_project_id SMALLINT
 )
-RETURNS VARCHAR(100) DETERMINISTIC
+RETURNS VARCHAR(100)
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
 BEGIN
   RETURN (
     SELECT CONCAT(
-      (SELECT abbr AS project_string FROM project WHERE id = target_project_id),
+      (SELECT abbr AS project_string FROM project WHERE id = p_target_project_id),
       IFNULL(MAX(current_max) + 1, 1)
     ) AS id
     FROM (
       (
         SELECT trans_id_reference_number AS current_max
         FROM general_ledger
-        WHERE project_id = target_project_id
+        WHERE project_id = p_target_project_id
         ORDER BY trans_id_reference_number DESC
         LIMIT 1
       )
       UNION ALL
       (
         SELECT trans_id_reference_number AS current_max FROM posting_journal
-        WHERE project_id = target_project_id
+        WHERE project_id = p_target_project_id
         ORDER BY trans_id_reference_number DESC
         LIMIT 1
       )
@@ -119,7 +125,7 @@ END $$
 
 
 /**
- GetTransactionNumberPart(transId, projectId)
+ GetTransactionNumberPart(transId, p_project_id)
 
  Returns the number part of a transaction ID.
 */
@@ -127,10 +133,13 @@ CREATE FUNCTION GetTransactionNumberPart(
   trans_id TEXT,
   project_id SMALLINT
 )
-RETURNS INT DETERMINISTIC
+RETURNS INT
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
 BEGIN
   RETURN (
-    SELECT SUBSTRING(trans_id, LENGTH(project.abbr) + 1)
+    SELECT SUBSTRING(trans_id, CHAR_LENGTH(project.abbr) + 1)
     FROM project
     WHERE id = project_id
   );
@@ -138,37 +147,40 @@ END $$
 
 
 /*
-  PredictAccountTypeId(accountNumber)
+  PredictAccountTypeId(p_account_number)
 
   Returns the account type id of the given account number
 */
-CREATE FUNCTION PredictAccountTypeId(accountNumber INT)
-RETURNS MEDIUMINT DETERMINISTIC
+CREATE FUNCTION PredictAccountTypeId(p_account_number INT)
+RETURNS MEDIUMINT
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
 BEGIN
-  DECLARE oneDigit CHAR(1);
-  DECLARE twoDigit CHAR(2);
-  DECLARE accountType VARCHAR(20);
-  DECLARE accountTypeId MEDIUMINT;
+  DECLARE v_one_digit CHAR(1);
+  DECLARE v_two_digit CHAR(2);
+  DECLARE v_account_type VARCHAR(20);
+  DECLARE v_account_type_id MEDIUMINT;
 
-  SET oneDigit = LEFT(accountNumber, 1);
-  SET twoDigit = LEFT(accountNumber, 2);
+  SET v_one_digit = LEFT(p_account_number, 1);
+  SET v_two_digit = LEFT(p_account_number, 2);
 
   -- Logic Tree
-  IF (oneDigit = '1') THEN SET accountType = 'equity';
-  ELSEIF (oneDigit IN ('2', '3', '4', '5')) THEN SET accountType = 'asset';
-  ELSEIF (oneDigit = '6') THEN SET accountType = 'expense';
-  ELSEIF (oneDigit = '7') THEN SET accountType = 'income';
+  IF (v_one_digit = '1') THEN SET v_account_type = 'equity';
+  ELSEIF (v_one_digit IN ('2', '3', '4', '5')) THEN SET v_account_type = 'asset';
+  ELSEIF (v_one_digit = '6') THEN SET v_account_type = 'expense';
+  ELSEIF (v_one_digit = '7') THEN SET v_account_type = 'income';
   END IF;
 
   -- Override based on specific two-digit codes
-  IF (twoDigit = '40') THEN SET accountType = 'liability';
-  ELSEIF (twoDigit IN ('80', '82', '84', '86', '88')) THEN SET accountType = 'income';
-  ELSEIF (twoDigit IN ('81', '83', '85', '87', '89')) THEN SET accountType = 'expense';
+  IF (v_two_digit = '40') THEN SET v_account_type = 'liability';
+  ELSEIF (v_two_digit IN ('80', '82', '84', '86', '88')) THEN SET v_account_type = 'income';
+  ELSEIF (v_two_digit IN ('81', '83', '85', '87', '89')) THEN SET v_account_type = 'expense';
   END IF;
 
-  SET accountTypeId = (SELECT id FROM account_type WHERE `type` = accountType LIMIT 1);
+  SET v_account_type_id = (SELECT id FROM account_type WHERE `type` = v_account_type LIMIT 1);
 
-  RETURN accountTypeId;
+  RETURN v_account_type_id;
 END
 $$
 

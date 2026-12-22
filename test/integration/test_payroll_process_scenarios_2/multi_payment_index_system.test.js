@@ -555,7 +555,7 @@ describe(`Tests to verify that enabling "Payment by Index"
       const rubricPayRate1 = dataIndiceEmployee1.rubrics.find(
         item => item.rubric_abbr === 'TX-REM',
       );
-      expect(rubricPayRate1.rubric_value).to.equal(0.3368);
+      expect(rubricPayRate1.rubric_value).to.equal(0.33676478);
       // ### Final Gross Pay
       // The Gross Amount to be Paid for the employee is calculated as:
       // > GROSS SALARY = BASE SALARY AND INDEXED BENEFITS × REMUNERATION RATE = 582 × 0.3368 ≈ $196
@@ -649,7 +649,8 @@ describe(`Tests to verify that enabling "Payment by Index"
       const rubricPayRate2 = dataIndiceEmployee2.rubrics.find(
         item => item.rubric_abbr === 'TX-REM',
       );
-      expect(rubricPayRate2.rubric_value).to.equal(0.3368);
+      expect(rubricPayRate2.rubric_value).to.equal(0.33676478);
+
       // ### Final Gross Pay
       // The Gros Amount to be Paid for the employee is calculated as:
       // > GROSS SALARY = BASE SALARY AND INDEXED BENEFITS × REMUNERATION RATE = 617 × 0.3368 ≈ $207.78
@@ -746,7 +747,7 @@ describe(`Tests to verify that enabling "Payment by Index"
       const rubricPayRate3 = dataIndiceEmployee3.rubrics.find(
         item => item.rubric_abbr === 'TX-REM',
       );
-      expect(rubricPayRate3.rubric_value).to.equal(0.3368);
+      expect(rubricPayRate3.rubric_value).to.equal(0.33676478);
       // ### Final Gross Pay
       // The Gross Amount to be Paid for the employee is calculated as:
       // > GROSS SALARY = BASE SALARY AND INDEXED BENEFITS × REMUNERATION RATE = 675 × 0.3368 ≈ $227.32

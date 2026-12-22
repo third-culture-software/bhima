@@ -168,15 +168,15 @@ BEGIN
   -- required posting values
   DECLARE cashDate DATETIME;
   DECLARE cashEnterpriseId SMALLINT;
-  DECLARE cashCurrencyId TINYINT(3) UNSIGNED;
-  DECLARE cashAmount DECIMAL(19,4);
+  DECLARE cashCurrencyId TINYINT UNSIGNED;
+  DECLARE cashAmount DECIMAL(19, 8);
   DECLARE enterpriseCurrencyId INT;
   DECLARE isCaution BOOLEAN;
 
   -- variables to store core set-up results
   DECLARE cashProjectId SMALLINT;
-  DECLARE currentFiscalYearId MEDIUMINT(8) UNSIGNED;
-  DECLARE currentPeriodId MEDIUMINT(8) UNSIGNED;
+  DECLARE currentFiscalYearId MEDIUMINT UNSIGNED;
+  DECLARE currentPeriodId MEDIUMINT UNSIGNED;
   DECLARE currentExchangeRate DECIMAL(19, 8);
   DECLARE transactionId VARCHAR(100);
 
@@ -184,10 +184,10 @@ BEGIN
   DECLARE gain_account_id INT UNSIGNED;
   DECLARE loss_account_id INT UNSIGNED;
 
-  DECLARE minMonentaryUnit DECIMAL(19,4);
-  DECLARE previousInvoiceBalances DECIMAL(19,4);
+  DECLARE minMonentaryUnit DECIMAL(19, 8);
+  DECLARE previousInvoiceBalances DECIMAL(19, 8);
 
-  DECLARE remainder DECIMAL(19,4);
+  DECLARE remainder DECIMAL(19, 8);
   DECLARE lastInvoiceUuid BINARY(16);
 
   DECLARE cashPaymentOriginId SMALLINT;
@@ -296,7 +296,7 @@ BEGIN
 
     -- this is date ASC to get the most recent invoice
     SET lastInvoiceUuid = (
-      SELECT invoice.uuid FROM stage_cash_invoice_balances AS invoice ORDER BY invoice.date LIMIT 1
+      SELECT invoice.uuid FROM stage_cash_invoice_balances AS invoice ORDER BY invoice.date, invoice.uuid LIMIT 1
     );
 
     SET minMonentaryUnit = (
@@ -307,7 +307,7 @@ BEGIN
 
     -- check if we should round or not
     -- if the remainder is 0 the invoice is payed without need for rounding
-    IF (minMonentaryUnit > ABS(remainder) && remainder <> 0) THEN
+    IF (minMonentaryUnit > ABS(remainder) AND remainder <> 0) THEN
 
       /*
         A positive remainder means that the debtor overpaid slightly and we should debit
@@ -393,9 +393,9 @@ each variable below.  It is called at the beginning of the posting process.
 */
 DROP PROCEDURE IF EXISTS StageCash$$
 CREATE PROCEDURE StageCash(
-  IN amount DECIMAL(19,4) UNSIGNED,
-  IN currency_id TINYINT(3),
-  IN cashbox_id MEDIUMINT(8) UNSIGNED,
+  IN amount DECIMAL(19, 8),
+  IN currency_id TINYINT,
+  IN cashbox_id MEDIUMINT UNSIGNED,
   IN debtor_uuid BINARY(16),
   IN project_id SMALLINT UNSIGNED,
   IN date TIMESTAMP,
@@ -407,7 +407,7 @@ CREATE PROCEDURE StageCash(
 BEGIN
   -- verify if cash stage already exists within this connection, if the
   -- stage already exists simply write to it, otherwise create it select into it
-  DECLARE `no_cash_stage` TINYINT(1) DEFAULT 0;
+  DECLARE `no_cash_stage` TINYINT DEFAULT 0;
   DECLARE CONTINUE HANDLER FOR SQLSTATE '42S02' SET `no_cash_stage` = 1;
   SELECT NULL FROM stage_cash LIMIT 0;
 
@@ -441,7 +441,7 @@ CREATE PROCEDURE StageCashItem(
 BEGIN
   -- verify if cash_item stage already exists within this connection, if the
   -- stage already exists simply write to it, otherwise create it select into it
-  DECLARE `no_cash_item_stage` TINYINT(1) DEFAULT 0;
+  DECLARE `no_cash_item_stage` TINYINT DEFAULT 0;
   DECLARE CONTINUE HANDLER FOR SQLSTATE '42S02' SET `no_cash_item_stage` = 1;
   SELECT NULL FROM `stage_cash_item` LIMIT 0;
 
@@ -468,19 +468,19 @@ DROP PROCEDURE IF EXISTS VerifyCashTemporaryTables$$
 CREATE PROCEDURE VerifyCashTemporaryTables()
 BEGIN
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_cash_records (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), entity_uuid BINARY(16), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), entity_uuid BINARY(16), date TIMESTAMP,
     INDEX uuid (uuid),
     INDEX entity_uuid (entity_uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_cash_references (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), entity_uuid BINARY(16), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), entity_uuid BINARY(16), date TIMESTAMP,
     INDEX uuid (uuid),
     INDEX entity_uuid (entity_uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_cash_invoice_balances (
-    uuid BINARY(16), balance DECIMAL(19, 4), date TIMESTAMP,
+    uuid BINARY(16), balance DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
 END $$
@@ -503,7 +503,7 @@ BEGIN
   DECLARE cashEnterpriseId INT;
   DECLARE cashDebtorUuid BINARY(16);
   DECLARE enterpriseCurrencyId INT;
-  DECLARE currentExchangeRate DECIMAL(19,4);
+  DECLARE currentExchangeRate DECIMAL(19, 8);
 
   -- copy cash payment values into working variables
   SELECT cash.date, cash.currency_id, enterprise.id, enterprise.currency_id, cash.debtor_uuid
@@ -588,21 +588,21 @@ CREATE PROCEDURE WriteCashItems(
 )
 BEGIN
 
-  DECLARE cashAmount DECIMAL(19, 4);
-  DECLARE minMonentaryUnit DECIMAL(19,4);
+  DECLARE cashAmount DECIMAL(19, 8);
+  DECLARE minMonentaryUnit DECIMAL(19, 8);
 
-  DECLARE totalInvoiceCost DECIMAL(19,4);
-  DECLARE amountToAllocate DECIMAL(19,4);
-  DECLARE allocationAmount DECIMAL(19,4);
+  DECLARE totalInvoiceCost DECIMAL(19, 8);
+  DECLARE amountToAllocate DECIMAL(19, 8);
+  DECLARE allocationAmount DECIMAL(19, 8);
   DECLARE invoiceUuid BINARY(16);
-  DECLARE invoiceBalance DECIMAL(19,4);
+  DECLARE invoiceBalance DECIMAL(19, 8);
   DECLARE done INT DEFAULT FALSE;
 
   -- error condition states
   DECLARE MESSAGE_TEXT TEXT;
 
   -- CURSOR for allocation of payments to invoice costs.
-  DECLARE curse CURSOR FOR SELECT invoice.uuid, invoice.balance FROM stage_cash_invoice_balances AS invoice;
+  DECLARE curse CURSOR FOR SELECT invoice.uuid, invoice.balance FROM stage_cash_invoice_balances AS invoice ORDER BY invoice.date, invoice.uuid;
 
   DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
 
@@ -666,6 +666,10 @@ BEGIN
       WHERE stage_cash_item.invoice_uuid = invoiceUuid AND stage_cash_item.cash_uuid = cashUuid LIMIT 1;
 
   END LOOP allocateCashPayments;
+
+  DELETE FROM stage_cash_records;
+  DELETE FROM stage_cash_references;
+  DELETE FROM stage_cash_invoice_balances;
 END $$
 
 
@@ -720,7 +724,7 @@ every income/expense line in the invoice transaction will have
 DROP PROCEDURE IF EXISTS StageInvoice$$
 CREATE PROCEDURE StageInvoice(
   IN date DATETIME,
-  IN cost DECIMAL(19, 4) UNSIGNED,
+  IN cost DECIMAL(19, 8) UNSIGNED,
   IN description TEXT,
   IN service_uuid BINARY(16),
   IN debtor_uuid BINARY(16),
@@ -731,7 +735,7 @@ CREATE PROCEDURE StageInvoice(
 BEGIN
   -- verify if invoice stage already exists within this connection, if the
   -- stage already exists simply write to it, otherwise create and select into it
-  DECLARE `no_invoice_stage` TINYINT(1) DEFAULT 0;
+  DECLARE `no_invoice_stage` TINYINT DEFAULT 0;
   DECLARE CONTINUE HANDLER FOR SQLSTATE '42S02' SET `no_invoice_stage` = 1;
   SELECT NULL FROM `stage_invoice` LIMIT 0;
 
@@ -755,17 +759,17 @@ DROP PROCEDURE IF EXISTS StageInvoiceItem$$
 CREATE PROCEDURE StageInvoiceItem(
   IN uuid BINARY(16),
   IN inventory_uuid BINARY(16),
-  IN quantity INT(10) UNSIGNED,
-  IN transaction_price decimal(19, 4),
-  IN inventory_price decimal(19, 4),
-  IN debit decimal(19, 4),
-  IN credit decimal(19, 4),
+  IN quantity INT UNSIGNED,
+  IN transaction_price DECIMAL(19, 8),
+  IN inventory_price DECIMAL(19, 8),
+  IN debit DECIMAL(19, 8),
+  IN credit DECIMAL(19, 8),
   IN invoice_uuid BINARY(16)
 )
 BEGIN
   -- verify if invoice item stage already exists within this connection, if the
   -- stage already exists simply write to it, otherwise create it select into it
-  DECLARE `no_invoice_item_stage` TINYINT(1) DEFAULT 0;
+  DECLARE `no_invoice_item_stage` TINYINT DEFAULT 0;
   DECLARE CONTINUE HANDLER FOR SQLSTATE '42S02' SET `no_invoice_item_stage` = 1;
   SELECT NULL FROM `stage_invoice_item` LIMIT 0;
 
@@ -850,11 +854,11 @@ CREATE PROCEDURE WriteInvoice(
 )
 BEGIN
   -- running calculation variables
-  DECLARE items_cost decimal(19, 4);
-  DECLARE invoicing_fees_cost decimal(19, 4);
-  DECLARE total_cost_to_debtor decimal(19, 4);
-  DECLARE total_subsidy_cost decimal(19, 4);
-  DECLARE total_subsidised_cost decimal(19, 4);
+  DECLARE items_cost DECIMAL(19, 8);
+  DECLARE invoicing_fees_cost DECIMAL(19, 8);
+  DECLARE total_cost_to_debtor DECIMAL(19, 8);
+  DECLARE total_subsidy_cost DECIMAL(19, 8);
+  DECLARE total_subsidised_cost DECIMAL(19, 8);
 
   -- ensure that all optional entities have staging tables available, it is
   -- possible that the invoice has not invoked methods to stage subsidies and
@@ -882,9 +886,9 @@ BEGIN
 
   -- calculate invoicing fee based on total item cost
   INSERT INTO invoice_invoicing_fee (invoice_uuid, value, invoicing_fee_id)
-  SELECT 
-    p_uuid, 
-    (f.value / 100) * items_cost, 
+  SELECT
+    p_uuid,
+    (f.value / 100) * items_cost,
     f.id
   FROM invoicing_fee f
     JOIN stage_invoicing_fee sf ON f.id = sf.id
@@ -892,7 +896,7 @@ BEGIN
 
   -- total cost of all invoice items and invoicing fees
   SET invoicing_fees_cost = (
-    SELECT COALESCE(SUM(value), 0) 
+    SELECT COALESCE(SUM(value), 0)
     FROM invoice_invoicing_fee WHERE invoice_uuid = p_uuid
   );
 
@@ -944,13 +948,13 @@ BEGIN
   DECLARE date DATETIME;
   DECLARE enterprise_id SMALLINT;
   DECLARE project_id SMALLINT;
-  DECLARE currency_id TINYINT(3) UNSIGNED;
+  DECLARE currency_id TINYINT UNSIGNED;
 
   -- variables to store core set-up results
-  DECLARE current_fiscal_year_id MEDIUMINT(8) UNSIGNED;
-  DECLARE current_period_id MEDIUMINT(8) UNSIGNED;
-  DECLARE current_exchange_rate DECIMAL(19, 8) UNSIGNED;
-  DECLARE enterprise_currency_id TINYINT(3) UNSIGNED;
+  DECLARE current_fiscal_year_id MEDIUMINT UNSIGNED;
+  DECLARE current_period_id MEDIUMINT UNSIGNED;
+  DECLARE current_exchange_rate DECIMAL(19, 8);
+  DECLARE enterprise_currency_id TINYINT UNSIGNED;
   DECLARE transaction_id VARCHAR(100);
   DECLARE gain_account_id INT UNSIGNED;
   DECLARE loss_account_id INT UNSIGNED;
@@ -999,11 +1003,11 @@ CREATE PROCEDURE PostingSetupUtil(
   IN date DATETIME,
   IN enterprise_id SMALLINT,
   IN project_id SMALLINT,
-  IN currency_id TINYINT(3) UNSIGNED,
-  OUT current_fiscal_year_id MEDIUMINT(8) UNSIGNED,
-  OUT current_period_id MEDIUMINT(8) UNSIGNED,
-  OUT current_exchange_rate DECIMAL(19, 4) UNSIGNED,
-  OUT enterprise_currency_id TINYINT(3) UNSIGNED,
+  IN currency_id TINYINT UNSIGNED,
+  OUT current_fiscal_year_id MEDIUMINT UNSIGNED,
+  OUT current_period_id MEDIUMINT UNSIGNED,
+  OUT current_exchange_rate DECIMAL(19, 8),
+  OUT enterprise_currency_id TINYINT UNSIGNED,
   OUT transaction_id VARCHAR(100),
   OUT gain_account INT UNSIGNED,
   OUT loss_account INT UNSIGNED
@@ -1049,7 +1053,7 @@ CREATE PROCEDURE PostingJournalErrorHandler (
     IN project INT,
     IN fiscal INT,
     IN period INT,
-    IN exchange DECIMAL(19,4),
+    IN exchange DECIMAL(19, 8),
     IN posting_date DATETIME
 )
 BEGIN
@@ -1092,12 +1096,10 @@ CREATE PROCEDURE CopyInvoiceToPostingJournal(
   currencyId INT
 )
 BEGIN
-  -- local variables
-  DECLARE done INT DEFAULT FALSE;
 
   -- invoice variables
   DECLARE idate DATETIME;
-  DECLARE icost DECIMAL(19,4);
+  DECLARE icost DECIMAL(19, 8);
   DECLARE ientityId BINARY(16);
   DECLARE iuserId INT;
   DECLARE idescription TEXT;
@@ -1277,8 +1279,8 @@ main: BEGIN
   DECLARE v_voucher_uuid BINARY(16) DEFAULT UUID_TO_BIN(UUID());
   DECLARE v_link_type_id SMALLINT   DEFAULT 19;
   DECLARE v_account_id   INT;
-  DECLARE v_cost         DECIMAL(19,4);
-  DECLARE v_total        DECIMAL(19,4);
+  DECLARE v_cost         DECIMAL(19, 8);
+  DECLARE v_total        DECIMAL(19, 8);
 
   SELECT cost INTO v_cost
   FROM invoice WHERE uuid = p_invoice_uuid;
@@ -1344,34 +1346,42 @@ DROP PROCEDURE IF EXISTS VerifyPrepaymentTemporaryTables$$
 CREATE PROCEDURE VerifyPrepaymentTemporaryTables()
 BEGIN
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_payment_records (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_payment_references (
-    uuid BINARY(16), debit DECIMAL(19,4), credit DECIMAL(19,4), date TIMESTAMP,
+    uuid BINARY(16), debit DECIMAL(19, 8), credit DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
 
   CREATE TEMPORARY TABLE IF NOT EXISTS stage_payment_balances (
-    uuid BINARY(16), balance DECIMAL(19, 4), date TIMESTAMP,
+    uuid BINARY(16), balance DECIMAL(19, 8), date TIMESTAMP,
     INDEX uuid (uuid)
   );
+
+  DELETE FROM stage_payment_records;
+  DELETE FROM stage_payment_references;
+  DELETE FROM stage_payment_balances;
 END $$
 
 DROP PROCEDURE IF EXISTS CalculatePrepaymentBalances$$
 CREATE PROCEDURE CalculatePrepaymentBalances(
-  IN debtor_uuid BINARY(16)
+  IN p_debtor_uuid BINARY(16)
 )
 BEGIN
   CALL VerifyPrepaymentTemporaryTables();
+
+  DELETE FROM stage_payment_records;
+  DELETE FROM stage_payment_references;
+  DELETE FROM stage_payment_balances;
 
   -- pull in posting_journal data
   INSERT INTO stage_payment_records
     SELECT p.record_uuid AS uuid, p.debit_equiv as debit, p.credit_equiv as credit, p.trans_date as date
     FROM posting_journal AS p
       JOIN cash c ON c.uuid = p.record_uuid
-    WHERE c.debtor_uuid = debtor_uuid
+    WHERE c.debtor_uuid = p_debtor_uuid
       AND c.reversed = 0
       AND c.is_caution = 1
       AND p.entity_uuid IS NOT NULL;
@@ -1381,7 +1391,7 @@ BEGIN
     SELECT p.record_uuid AS uuid, p.debit_equiv as debit, p.credit_equiv as credit, p.trans_date as date
     FROM general_ledger AS p
       JOIN cash c ON c.uuid = p.record_uuid
-    WHERE c.debtor_uuid = debtor_uuid
+    WHERE c.debtor_uuid = p_debtor_uuid
       AND c.reversed = 0
       AND c.is_caution = 1
       AND p.entity_uuid IS NOT NULL;
@@ -1391,14 +1401,14 @@ BEGIN
     SELECT p.reference_uuid AS uuid, p.debit_equiv as debit, p.credit_equiv as credit, p.trans_date as date
     FROM posting_journal AS p
       JOIN cash c ON c.uuid = p.reference_uuid
-    WHERE c.debtor_uuid = debtor_uuid AND c.reversed = 0 AND c.is_caution = 1;
+    WHERE c.debtor_uuid = p_debtor_uuid AND c.reversed = 0 AND c.is_caution = 1;
 
   -- pull in general_ledger references
   INSERT INTO stage_payment_references
     SELECT p.reference_uuid AS uuid, p.debit_equiv as debit, p.credit_equiv as credit, p.trans_date as date
     FROM general_ledger AS p
       JOIN cash c ON c.uuid = p.reference_uuid
-    WHERE c.debtor_uuid = debtor_uuid AND c.reversed = 0 AND c.is_caution = 1;
+    WHERE c.debtor_uuid = p_debtor_uuid AND c.reversed = 0 AND c.is_caution = 1;
 
   INSERT INTO stage_payment_balances
     SELECT zz.uuid, zz.balance, zz.date
@@ -1476,7 +1486,8 @@ BEGIN
 
   UPDATE period SET
     translate_key = CONCAT('TABLE.COLUMNS.DATE_MONTH.', UPPER(DATE_FORMAT(start_date, '%M'))),
-    year = YEAR(start_date);
+    year = YEAR(start_date)
+  WHERE fiscal_year_id = p_fiscal_year_id;
 END $$
 
 /*
@@ -1537,6 +1548,9 @@ BEGIN
     WHERE period.fiscal_year_id = nextFiscalYearId AND period.number = 0
   );
 
+  -- drop the previous table if it exists.
+  DROP TEMPORARY TABLE IF EXISTS FiscalYearBalances;
+
   -- create the fiscal year balances
   CREATE TEMPORARY TABLE FiscalYearBalances AS
     SELECT a.id, MAX(fy.id) AS fiscal_year_id, MAX(fy.enterprise_id) AS enterprise_id,
@@ -1565,12 +1579,18 @@ BEGIN
   -- account in the closing period
   INSERT INTO period_total
     (enterprise_id, fiscal_year_id, period_id, account_id, credit, debit)
-  SELECT fyb.enterprise_id, fyb.fiscal_year_id, currentFiscalYearClosingPeriod,
-    closingAccountId, SUM(fyb.credit) credit, SUM(fyb.debit) debit
-  FROM FiscalYearBalances AS fyb
-  WHERE fyb.type_id IN (incomeAccountType, expenseAccountType)
-  GROUP BY fyb.enterprise_id
-  ON DUPLICATE KEY UPDATE credit = credit + VALUES(credit), debit = debit + VALUES(debit);
+  SELECT * FROM (
+    SELECT fyb.enterprise_id, fyb.fiscal_year_id,
+      currentFiscalYearClosingPeriod AS period_id, closingAccountId AS account_id,
+      SUM(fyb.credit) AS credit, SUM(fyb.debit) AS debit
+    FROM FiscalYearBalances AS fyb
+    WHERE fyb.type_id IN (incomeAccountType, expenseAccountType)
+    GROUP BY fyb.enterprise_id, fyb.fiscal_year_id
+  ) AS src
+  ON DUPLICATE KEY UPDATE
+    credit = period_total.credit + src.credit,
+    debit = period_total.debit + src.debit;
+
 
   -- copy all balances of non-income and non-expense accounts as the opening
   -- balance of the next fiscal year.  Leaving off the closing account, since it
@@ -1648,10 +1668,10 @@ BEGIN
   DECLARE date TIMESTAMP;
 
   -- variables to store core set-up results
-  DECLARE fiscal_year_id MEDIUMINT(8) UNSIGNED;
-  DECLARE period_id MEDIUMINT(8) UNSIGNED;
-  DECLARE current_exchange_rate DECIMAL(19, 8) UNSIGNED;
-  DECLARE enterprise_currency_id TINYINT(3) UNSIGNED;
+  DECLARE fiscal_year_id MEDIUMINT UNSIGNED;
+  DECLARE period_id MEDIUMINT UNSIGNED;
+  DECLARE current_exchange_rate DECIMAL(19, 8);
+  DECLARE enterprise_currency_id TINYINT UNSIGNED;
   DECLARE transaction_id VARCHAR(100);
   DECLARE gain_account_id INT UNSIGNED;
   DECLARE loss_account_id INT UNSIGNED;
@@ -1720,7 +1740,7 @@ BEGIN
   DECLARE v_date          DATETIME;
   DECLARE v_project_id    SMALLINT;
 
-  -- consolidate the transactions 
+  -- consolidate the transactions
   SELECT src.kind, src.date, src.project_id
     INTO v_kind, v_date, v_project_id
   FROM (
@@ -1986,7 +2006,7 @@ BEGIN
 
   -- check if there are any title accounts in the mix
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), CONCAT(a.number,' - ', a.label) as error_description, 'POSTING_JOURNAL.ERRORS.HAS_TITLE_ACCOUNT_BALANCE' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(CONCAT(a.number,' - ', a.label)) AS error_description, 'POSTING_JOURNAL.ERRORS.HAS_TITLE_ACCOUNT_BALANCE' AS code
     FROM posting_journal AS pj
       JOIN stage_trial_balance_transaction AS temp ON pj.record_uuid = temp.record_uuid
       JOIN account a ON pj.account_id = a.id
@@ -1994,7 +2014,7 @@ BEGIN
 
   -- check that all lines with income/expense accounts also have cost centers
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), CONCAT(a.number,' - ', a.label) as error_description, 'POSTING_JOURNAL.ERRORS.MISSING_COST_CENTER' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(CONCAT(a.number,' - ', a.label)) AS error_description, 'POSTING_JOURNAL.ERRORS.MISSING_COST_CENTER' AS code
     FROM posting_journal AS pj
       JOIN stage_trial_balance_transaction AS temp ON pj.record_uuid = temp.record_uuid
       JOIN account a ON pj.account_id = a.id
@@ -2006,7 +2026,7 @@ BEGIN
 
   -- check that all lines with cost centers also concern income/expense accounts.
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), CONCAT(a.number,' - ', a.label) as error_description, 'POSTING_JOURNAL.ERRORS.INVALID_COST_CENTER' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(CONCAT(a.number,' - ', a.label)) AS error_description, 'POSTING_JOURNAL.ERRORS.INVALID_COST_CENTER' AS code
     FROM posting_journal AS pj
       JOIN stage_trial_balance_transaction AS temp ON pj.record_uuid = temp.record_uuid
       JOIN account a ON pj.account_id = a.id
@@ -2018,7 +2038,7 @@ BEGIN
 
   -- check if dates are in the correct period
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), CONCAT(pj.trans_id, ' : ', pj.trans_date) as error_description, 'POSTING_JOURNAL.ERRORS.DATE_IN_WRONG_PERIOD' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(CONCAT(pj.trans_id, ' : ', pj.trans_date)) AS error_description, 'POSTING_JOURNAL.ERRORS.DATE_IN_WRONG_PERIOD' AS code
     FROM posting_journal AS pj
       JOIN stage_trial_balance_transaction AS temp ON pj.record_uuid = temp.record_uuid
       JOIN period AS p ON pj.period_id = p.id
@@ -2027,7 +2047,7 @@ BEGIN
 
   -- check to make sure that the fiscal year is not closed
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), fiscal_year.label as error_description,'POSTING_JOURNAL.ERRORS.CLOSED_FISCAL_YEAR' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(fiscal_year.label) AS error_description,'POSTING_JOURNAL.ERRORS.CLOSED_FISCAL_YEAR' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
       JOIN fiscal_year ON pj.fiscal_year_id = fiscal_year.id
@@ -2036,7 +2056,7 @@ BEGIN
 
   -- check to make sure that all lines of a transaction have a description
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), pj.trans_id as error_description, 'POSTING_JOURNAL.ERRORS.MISSING_DESCRIPTION' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(pj.trans_id) AS error_description, 'POSTING_JOURNAL.ERRORS.MISSING_DESCRIPTION' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     WHERE pj.description IS NULL
@@ -2044,7 +2064,7 @@ BEGIN
 
   -- check that all periods are unlocked
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), CONCAT(p.start_date, ' ', p.end_date) as error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_PERIOD' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(CONCAT(p.start_date, ' ', p.end_date))AS error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_PERIOD' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     JOIN period p ON pj.period_id = p.id
@@ -2052,7 +2072,7 @@ BEGIN
 
   -- check that there are no transactions with accounts of locked creditor groups
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), cg.name as error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_CREDITOR_GROUP_ACCOUNT' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(cg.name) AS error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_CREDITOR_GROUP_ACCOUNT' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     JOIN creditor_group cg ON pj.account_id = cg.account_id
@@ -2060,7 +2080,7 @@ BEGIN
 
   -- check that there are no transactions with accounts of locked debtor groups
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), dg.name as error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_DEBTOR_GROUP_ACCOUNT' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(dg.name) AS error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_DEBTOR_GROUP_ACCOUNT' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     JOIN debtor_group dg ON pj.account_id = dg.account_id
@@ -2068,7 +2088,7 @@ BEGIN
 
   -- check that all accounts are unlocked
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), CONCAT(a.number,' - ', a.label) as error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_ACCOUNT' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(CONCAT(a.number,' - ', a.label)) AS error_description, 'POSTING_JOURNAL.ERRORS.LOCKED_ACCOUNT' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     JOIN account a ON pj.account_id = a.id
@@ -2076,7 +2096,7 @@ BEGIN
 
   -- check that users are active (no deactivated users)
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), u.display_name as error_description, 'POSTING_JOURNAL.ERRORS.DEACTIVATED_USER' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(u.display_name) AS error_description, 'POSTING_JOURNAL.ERRORS.DEACTIVATED_USER' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     JOIN user u ON pj.user_id = u.id
@@ -2084,7 +2104,7 @@ BEGIN
 
   -- check that all transactions are balanced
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), pj.trans_id as error_description, 'POSTING_JOURNAL.ERRORS.UNBALANCED_TRANSACTIONS' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(pj.trans_id) AS error_description, 'POSTING_JOURNAL.ERRORS.UNBALANCED_TRANSACTIONS' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     GROUP BY pj.record_uuid
@@ -2092,7 +2112,7 @@ BEGIN
 
   -- check that all transactions have two or more lines
   INSERT INTO stage_trial_balance_errors
-    SELECT pj.record_uuid, MAX(pj.trans_id), pj.trans_id as error_description, 'POSTING_JOURNAL.ERRORS.SINGLE_LINE_TRANSACTION' AS code
+    SELECT pj.record_uuid, MAX(pj.trans_id), MAX(pj.trans_id) AS error_description, 'POSTING_JOURNAL.ERRORS.SINGLE_LINE_TRANSACTION' AS code
     FROM posting_journal AS pj JOIN stage_trial_balance_transaction AS temp
       ON pj.record_uuid = temp.record_uuid
     GROUP BY pj.record_uuid
@@ -2138,7 +2158,7 @@ BEGIN
   -- fiscal year to limit period_total search
   DECLARE fiscalYearId MEDIUMINT;
 
-  DROP TEMPORARY TABLE IF EXISTS staged_account;
+  DROP TEMPORARY TABLE IF EXISTS staged_accounts;
   DROP TEMPORARY TABLE IF EXISTS before_totals;
 
   -- get the fiscal year of the oldest record to limit period_total search
@@ -2177,6 +2197,8 @@ BEGIN
   ) AS combined
   JOIN account ON account.id = combined.account_id
   ORDER BY account.number;
+
+  DELETE FROM stage_trial_balance_transaction;
 END $$
 
 /*
@@ -2204,26 +2226,33 @@ BEGIN
     ON posting_journal.record_uuid = staged.record_uuid;
 
   -- write into period_total
-  INSERT INTO period_total (
-    account_id, credit, debit, fiscal_year_id, enterprise_id, period_id
-  )
-  SELECT account_id, SUM(credit_equiv) AS credit, SUM(debit_equiv) as debit,
-    fiscal_year_id, project.enterprise_id, period_id
-  FROM posting_journal JOIN stage_trial_balance_transaction JOIN project
-    ON posting_journal.record_uuid = stage_trial_balance_transaction.record_uuid
-    AND project_id = project.id
-  GROUP BY fiscal_year_id, period_id, account_id
-  ON DUPLICATE KEY UPDATE credit = credit + VALUES(credit), debit = debit + VALUES(debit);
+  INSERT INTO period_total
+    (account_id, credit, debit, fiscal_year_id, enterprise_id, period_id)
+  SELECT * FROM (
+    SELECT account_id, SUM(credit_equiv) AS credit, SUM(debit_equiv) AS debit,
+      fiscal_year_id, project.enterprise_id, period_id
+    FROM posting_journal
+      JOIN stage_trial_balance_transaction AS staged
+        ON posting_journal.record_uuid = staged.record_uuid
+      JOIN project ON posting_journal.project_id = project.id
+    GROUP BY fiscal_year_id, period_id, account_id, project.enterprise_id
+  ) AS src
+  ON DUPLICATE KEY UPDATE
+    credit = period_total.credit + src.credit,
+    debit = period_total.debit + src.debit;
 
   -- write into cost_center_aggregate
-  INSERT INTO cost_center_aggregate (
-    period_id, debit, credit, cost_center_id
-  )
-  SELECT period_id, SUM(debit_equiv) AS debit, SUM(credit_equiv) AS credit, cost_center_id
-  FROM posting_journal
-  WHERE cost_center_id IS NOT NULL
-  GROUP BY period_id, cost_center_id
-  ON DUPLICATE KEY UPDATE credit = credit + VALUES(credit), debit = debit + VALUES(debit);
+  INSERT INTO cost_center_aggregate (period_id, debit, credit, cost_center_id)
+  SELECT * FROM (
+    SELECT period_id, SUM(debit_equiv) AS debit, SUM(credit_equiv) AS credit, cost_center_id
+    FROM posting_journal
+    WHERE cost_center_id IS NOT NULL
+      AND record_uuid IN (SELECT record_uuid FROM stage_trial_balance_transaction)
+    GROUP BY period_id, cost_center_id
+  ) AS src
+  ON DUPLICATE KEY UPDATE
+    debit = cost_center_aggregate.debit + src.debit,
+    credit = cost_center_aggregate.credit + src.credit;
 
   -- remove from posting journal
   DELETE FROM posting_journal WHERE record_uuid IN (SELECT record_uuid FROM stage_trial_balance_transaction);
@@ -2256,7 +2285,7 @@ END $$
 DROP PROCEDURE IF EXISTS PostStockMovement$$
 CREATE PROCEDURE PostStockMovement (
   IN documentUuid BINARY(16),
-  IN isExit TINYINT(1),
+  IN isExit TINYINT,
   IN projectId SMALLINT
 )
 BEGIN
@@ -2266,7 +2295,7 @@ BEGIN
   DECLARE v_voucher_user_id SMALLINT;
   DECLARE v_voucher_type_id SMALLINT;
   DECLARE v_voucher_description TEXT;
-  DECLARE v_voucher_amount DECIMAL(19, 4);
+  DECLARE v_voucher_amount DECIMAL(19, 8);
   DECLARE v_currency_id TINYINT UNSIGNED;
 
   -- variables
@@ -2274,8 +2303,8 @@ BEGIN
   DECLARE v_loss_cost_center_id MEDIUMINT;
   DECLARE v_supplier_account INT;
   DECLARE v_flux_id INT;
-  DECLARE v_enable_supplier_credit TINYINT(1) DEFAULT 0;
-  DECLARE v_use_supplier_credit TINYINT(1) DEFAULT 0;
+  DECLARE v_enable_supplier_credit TINYINT DEFAULT 0;
+  DECLARE v_use_supplier_credit TINYINT DEFAULT 0;
   DECLARE v_invalid_accounts INT DEFAULT 0;
 
   -- flux ids
@@ -2445,21 +2474,21 @@ CREATE PROCEDURE ImportStock (
   IN inventoryUnit VARCHAR(30),
   IN inventoryUnitCost DECIMAL(18, 4),
   IN inventoryCmm DECIMAL(10, 4),
-  IN inventoryConsumable TINYINT(1),
-  IN inventoryIsAsset TINYINT(1),
+  IN inventoryConsumable TINYINT,
+  IN inventoryIsAsset TINYINT,
   IN inventoryBrand TEXT,
   IN inventoryModel TEXT,
   IN stockLotLabel VARCHAR(191),
-  IN stockLotQuantity INT(11),
+  IN stockLotQuantity INT,
   IN stockLotExpiration DATE,
   IN stockSerialNumber VARCHAR(40),
   IN stockAcquisitionDate DATE,
   IN stockFundingSource VARCHAR(100),
   IN inventoryDepreciationRate DECIMAL(18, 4),
-  IN periodId MEDIUMINT(8)
+  IN periodId MEDIUMINT
 ) BEGIN
-  DECLARE existInventory TINYINT(1);
-  DECLARE existLot TINYINT(1);
+  DECLARE existInventory TINYINT;
+  DECLARE existLot TINYINT;
 
   DECLARE inventoryUuid BINARY(16);
   DECLARE lotUuid BINARY(16);
@@ -2472,7 +2501,7 @@ CREATE PROCEDURE ImportStock (
     =======================================================================
 
     if the inventory exists we will use it, if not we will create a new one
-  */ 
+  */
   SET existInventory = (SELECT IF((SELECT COUNT(`text`) AS total FROM `inventory` WHERE `text` = inventoryText) > 0, 1, 0));
 
   IF (existInventory = 1) THEN
@@ -2483,7 +2512,7 @@ CREATE PROCEDURE ImportStock (
   ELSE
 
     /* the inventory doesn't exists so we have to create a new one */
-    IF (inventoryCode = NULL OR inventoryCode = '' OR inventoryCode = 'NULL') THEN
+    IF (inventoryCode IS NULL OR inventoryCode = '' OR inventoryCode = 'NULL') THEN
 
       /* if the inventory code is missing, create a new one randomly */
       SET inventoryCode = (SELECT ROUND(RAND() * 10000000));
@@ -2508,7 +2537,7 @@ CREATE PROCEDURE ImportStock (
       =======================================================================
 
       if the lot exists we will use it, if not we will create a new one
-    */ 
+    */
     SET lotUuid = NULL;
 
     SELECT `stock_movement`.`lot_uuid` INTO lotUuid
@@ -2524,7 +2553,7 @@ CREATE PROCEDURE ImportStock (
         ===========================================================================================
         HANDLE FUNDING SOURCE
         ===========================================================================================
-      */ 
+      */
       IF (stockFundingSource IS NULL OR stockFundingSource = '' OR stockFundingSource = 'NULL') THEN
 
         SET fundingSourceUuid = NULL;
@@ -2718,7 +2747,7 @@ CREATE PROCEDURE GetAMC(
   DECLARE _sum_consumed_quantity,
           _sum_exit_quantity,
           _last_quantity,
-          _initial_quantity DECIMAL(19,4);
+          _initial_quantity DECIMAL(19, 8);
 
   DECLARE _sum_stock_day,
           _sum_consumption_day,
@@ -2729,7 +2758,7 @@ CREATE PROCEDURE GetAMC(
           _tail_days INTEGER;
 
   DECLARE _algo_def,
-          _algo_msh DECIMAL(19,4);
+          _algo_msh DECIMAL(19, 8);
 
   -- NOTE(@jniles): I am ignoring the enterprise_id for ease of use.  For full correctness,
   -- we will need to pass in the enteprise_id.  However, we always only have a single enterprise
@@ -2825,7 +2854,7 @@ CREATE PROCEDURE GetAMC(
   -- The average consumption is obtained by dividing the quantity consumed during the period by the difference of the
   -- number of months in the period minus the total number of days of stock out in the period. The MSH algorithm
   -- is recommended by the Management Sciences for Health organization (https://www.msh.org).
-  SET _algo_msh = (_sum_consumed_quantity / IF((_number_of_month - (_sum_stock_out_day / 30.5)) = 0 OR NULL, 1, (_number_of_month - (_sum_stock_out_day / 30.5))));
+  SET _algo_msh = (_sum_consumed_quantity / IF((_number_of_month - (_sum_stock_out_day / 30.5)) <= 0, 1, (_number_of_month - (_sum_stock_out_day / 30.5))));
 
   SELECT
     BUID(_depot_uuid) AS depot_uuid,
@@ -2877,7 +2906,7 @@ CREATE PROCEDURE ComputeInventoryStockValue(
 )
 BEGIN
   DECLARE v_quantity_in_stock INT DEFAULT 0;
-  DECLARE v_wac DECIMAL(19, 4) DEFAULT 0;
+  DECLARE v_wac DECIMAL(19, 8) DEFAULT 0;
   DECLARE v_recursion_limit INT DEFAULT 0;
   DECLARE v_max_recursion INT DEFAULT 0;
 
@@ -2915,7 +2944,7 @@ BEGIN
       ) AS qty_in_stock,
       CAST(
         IF(is_exit = 0, unit_cost, 0)
-        AS DECIMAL(19, 4)
+        AS DECIMAL(19, 8)
       ) AS wac
     FROM movements
     WHERE rn = 1
@@ -2957,22 +2986,12 @@ BEGIN
   SET v_quantity_in_stock = IFNULL(v_quantity_in_stock, 0);
   SET v_wac = IFNULL(v_wac, 0);
 
-  INSERT INTO stock_value (
-    inventory_uuid,
-    date,
-    quantity,
-    wac
-  )
-  VALUES (
-    _inventory_uuid,
-    _date,
-    v_quantity_in_stock,
-    v_wac
-  )
+  INSERT INTO stock_value (inventory_uuid, date, quantity, wac)
+  VALUES (_inventory_uuid, _date, v_quantity_in_stock, v_wac) AS new
   ON DUPLICATE KEY UPDATE
-    date = VALUES(date),
-    quantity = VALUES(quantity),
-    wac = VALUES(wac);
+    date = new.date,
+    quantity = new.quantity,
+    wac = new.wac;
 END $$
 
 DROP PROCEDURE IF EXISTS RecomputeStockValueForStagedInventory$$
@@ -2983,6 +3002,7 @@ BEGIN
   DECLARE v_cursor_finished INTEGER DEFAULT 0;
   DECLARE v_inventory_uuid BINARY(16);
 
+
   DECLARE cursor_all_inventories CURSOR FOR
     SELECT inv.inventory_uuid AS inventory_uuid
     FROM stock_movement AS sm
@@ -2992,6 +3012,8 @@ BEGIN
     GROUP BY inv.inventory_uuid;
 
   DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_cursor_finished = 1;
+
+  SET _date = COALESCE(_date, CURRENT_DATE());
 
   OPEN cursor_all_inventories;
 
@@ -3090,8 +3112,8 @@ CREATE PROCEDURE ImportInventory (
   IN inventoryType VARCHAR(30),
   IN inventoryUnit VARCHAR(30),
   IN inventoryUnitPrice DECIMAL(18, 4),
-  IN inventoryConsumable TINYINT(1),
-  IN inventoryIsAsset TINYINT(1),
+  IN inventoryConsumable TINYINT,
+  IN inventoryIsAsset TINYINT,
   IN inventoryDepreciationRate DECIMAL(18, 4),
   IN inventoryBrand TEXT,
   IN inventoryModel TEXT,
@@ -3099,14 +3121,14 @@ CREATE PROCEDURE ImportInventory (
 )
 BEGIN
   DECLARE inventoryUuid BINARY(16);
-  DECLARE existInventoryGroup TINYINT(1);
-  DECLARE existInventoryType TINYINT(1);
-  DECLARE existInventoryUnit TINYINT(1);
-  DECLARE existInventory TINYINT(1);
+  DECLARE existInventoryGroup TINYINT;
+  DECLARE existInventoryType TINYINT;
+  DECLARE existInventoryUnit TINYINT;
+  DECLARE existInventory TINYINT;
 
-  DECLARE randomCode INT(11);
+  DECLARE randomCode INT;
   DECLARE inventoryGroupUuid BINARY(16);
-  DECLARE inventoryTypeId TINYINT(3);
+  DECLARE inventoryTypeId TINYINT;
   DECLARE inventoryUnitId SMALLINT;
 
   SET existInventoryGroup = (SELECT IF((SELECT COUNT(`name`) AS total FROM `inventory_group` WHERE `code` = inventoryGroupName OR `name` = inventoryGroupName) > 0, 1, 0));
@@ -3183,15 +3205,15 @@ CREATE PROCEDURE ImportAccount (
   IN accountLabel VARCHAR(200),
   IN accountType VARCHAR(100),
   IN accountParent INT,
-  IN importingOption TINYINT(1)
+  IN importingOption TINYINT
 )
 BEGIN
-  DECLARE existAccount TINYINT(1);
-  DECLARE accountLength TINYINT(1);
+  DECLARE existAccount TINYINT;
+  DECLARE accountLength TINYINT;
   DECLARE accountParentId INT DEFAULT 0;
   DECLARE defaultAccountParentId INT DEFAULT 0;
   DECLARE accountTypeId MEDIUMINT DEFAULT NULL;
-  DECLARE IMPORT_DEFAULT_OHADA_ACCOUNT_OPTION TINYINT(1) DEFAULT 1;
+  DECLARE IMPORT_DEFAULT_OHADA_ACCOUNT_OPTION TINYINT DEFAULT 1;
 
   -- single existence + fetch for the account type (was two queries)
   SELECT id INTO accountTypeId FROM `account_type` WHERE `type` = accountType LIMIT 1;
@@ -3348,7 +3370,7 @@ account, but when we do make guarantees, we will be able to modify this function
 */
 DROP FUNCTION IF EXISTS GetCostCenterByAccountId$$
 CREATE FUNCTION GetCostCenterByAccountId(account_id INT)
-RETURNS MEDIUMINT(8) DETERMINISTIC
+RETURNS MEDIUMINT DETERMINISTIC
 BEGIN
   RETURN (
     SELECT cost_center_id FROM account WHERE account.id = account_id
@@ -3369,7 +3391,7 @@ service, but when we do make guarantees, we will be able to modify this function
 */
 DROP FUNCTION IF EXISTS GetCostCenterByServiceUuid$$
 CREATE FUNCTION GetCostCenterByServiceUuid(service_uuid BINARY(16))
-RETURNS MEDIUMINT(8) DETERMINISTIC
+RETURNS MEDIUMINT DETERMINISTIC
 BEGIN
   RETURN (
     SELECT cost_center_id FROM service_cost_center
@@ -3387,7 +3409,7 @@ Returns the cost center id for the invoice using the service_uuid in the invoice
 */
 DROP FUNCTION IF EXISTS GetCostCenterByInvoiceUuid$$
 CREATE FUNCTION GetCostCenterByInvoiceUuid(invoice_uuid BINARY(16))
-RETURNS MEDIUMINT(8) DETERMINISTIC
+RETURNS MEDIUMINT DETERMINISTIC
 BEGIN
   RETURN (
     SELECT GetCostCenterByServiceUuid(i.service_uuid)
@@ -3405,28 +3427,19 @@ CREATE PROCEDURE ComputeCostCenterAllocationByIndex(
 )
 BEGIN
   DECLARE _enterpriseId SMALLINT;
-  DECLARE _exchangeRate DECIMAL(19,4);
+  DECLARE _exchangeRate DECIMAL(19,8);
   DECLARE _pivotCols TEXT;
+  DECLARE _oldMaxLen BIGINT UNSIGNED DEFAULT @@SESSION.group_concat_max_len;
 
-  -- local variables for error reporting (replaces @sqlstate/@errno/@text/@full_error)
-  DECLARE v_sqlstate VARCHAR(10);
-  DECLARE v_errno INT;
-  DECLARE v_text TEXT;
-  DECLARE v_full_error TEXT;
-
+  -- restore the session setting, then pass the error to the caller
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-      GET DIAGNOSTICS CONDITION 1 v_sqlstate = RETURNED_SQLSTATE,
-        v_errno = MYSQL_ERRNO, v_text = MESSAGE_TEXT;
-      SET v_full_error = CONCAT('ERROR ', v_errno, ' (', v_sqlstate, '): ', v_text);
-      SELECT v_full_error AS error_message;
-    END;
+  BEGIN
+    SET SESSION group_concat_max_len = _oldMaxLen;
+    RESIGNAL;
+  END;
 
   SELECT id INTO _enterpriseId FROM enterprise LIMIT 1;
   SET _useRevenue = IF(_useRevenue, 1, 0);
-
-  -- resolve the exchange rate once; the args are constant for the whole
-  -- procedure call, so calling GetExchangeRate() per row was redundant work
   SET _exchangeRate = IFNULL(GetExchangeRate(_enterpriseId, _currencyId, _dateTo), 1);
 
   DROP TEMPORARY TABLE IF EXISTS cost_center_costs_with_indexes;
@@ -3441,42 +3454,46 @@ BEGIN
       ccbv.quantity AS cost_center_allocation_basis_value
     FROM (
       SELECT
-        fc.id, fc.label, fc.is_principal, fc.step_order, ccb.name AS allocation_basis_id,
+        fc.id, fc.label, fc.is_principal, fc.step_order,
+        ccb.name AS allocation_basis_id,
         SUM(cca.debit - cca.credit) AS `value`
       FROM cost_center AS fc
-      JOIN cost_center_aggregate cca ON cca.cost_center_id = fc.id
-      JOIN `period` p ON p.id = cca.period_id
-      LEFT JOIN cost_center_allocation_basis ccb ON ccb.id = fc.allocation_basis_id
-      WHERE DATE(p.start_date) >= DATE(_dateFrom) AND DATE(p.end_date) <= DATE(_dateTo)
+      JOIN cost_center_aggregate AS cca ON cca.cost_center_id = fc.id
+      JOIN `period` AS p ON p.id = cca.period_id
+      LEFT JOIN cost_center_allocation_basis AS ccb ON ccb.id = fc.allocation_basis_id
+      WHERE DATE(p.start_date) >= _dateFrom
+        AND DATE(p.end_date) <= _dateTo
         AND cca.is_income = _useRevenue
-      GROUP BY cca.cost_center_id
+      GROUP BY fc.id, fc.label, fc.is_principal, fc.step_order, ccb.name
     ) AS z
-    JOIN cost_center_allocation_basis_value ccbv ON ccbv.cost_center_id = z.id
-    JOIN cost_center_allocation_basis ccb ON ccb.id = ccbv.basis_id
-    GROUP BY z.id, ccb.name
-    ORDER BY z.step_order ASC;
+    JOIN cost_center_allocation_basis_value AS ccbv ON ccbv.cost_center_id = z.id
+    JOIN cost_center_allocation_basis AS ccb ON ccb.id = ccbv.basis_id
+    GROUP BY z.id, z.label, z.allocation_basis_id, z.is_principal, z.step_order,
+      ccb.id, ccb.name, ccbv.quantity;
 
-  -- this GROUP_CONCAT is a plain query, not dynamic SQL, so it can target
-  -- a local variable instead of a session variable
+  SET SESSION group_concat_max_len = 10000;
+
+  -- QUOTE() protects the value; doubled backticks protect the column name
   SELECT
     GROUP_CONCAT(DISTINCT
       CONCAT(
-        'MAX(CASE WHEN cost_center_allocation_basis_label = ''',
-        cost_center_allocation_basis_label,
-        ''' then cost_center_allocation_basis_value end) AS `',
-        cost_center_allocation_basis_label, '`'
+        'MAX(CASE WHEN cost_center_allocation_basis_label = ',
+        QUOTE(cost_center_allocation_basis_label),
+        ' THEN cost_center_allocation_basis_value END) AS `',
+        REPLACE(cost_center_allocation_basis_label, '`', '``'), '`'
       )
+      ORDER BY cost_center_allocation_basis_label
     ) INTO _pivotCols
   FROM cost_center_costs_with_indexes;
 
-  -- @sql must remain a session variable: PREPARE only accepts a session
-  -- variable or string literal, not a local one. Guard against the empty-
-  -- result case, where _pivotCols would be NULL and CONCAT() would collapse
-  -- the whole statement to NULL, causing PREPARE to fail.
+  SET SESSION group_concat_max_len = _oldMaxLen;
+
   SET @sql = CONCAT(
     'SELECT id, cost_center_label, is_principal, step_order, direct_cost, allocation_basis_id',
     IFNULL(CONCAT(', ', _pivotCols), ''),
-    ' FROM cost_center_costs_with_indexes GROUP BY id'
+    ' FROM cost_center_costs_with_indexes',
+    ' GROUP BY id, cost_center_label, is_principal, step_order, direct_cost, allocation_basis_id',
+    ' ORDER BY step_order, id'
   );
 
   PREPARE stmt FROM @sql;
@@ -3484,12 +3501,11 @@ BEGIN
   DEALLOCATE PREPARE stmt;
 END $$
 
-
-/* This section contains utility  procedures */ 
+/* This section contains utility  procedures */
 
 /**
- * This procedure is used exclusively in triggers to update 
- * the UUID mapping for our tables that use the project as part of 
+ * This procedure is used exclusively in triggers to update
+ * the UUID mapping for our tables that use the project as part of
  * the reference.  It saves a lot of duplicate code.
  */
 DROP PROCEDURE IF EXISTS UpdateUuidMap$$
@@ -3509,12 +3525,13 @@ BEGIN
       FROM project
      WHERE project.id = p_project_id;
 
-    INSERT INTO uuid_map ( uuid, short_name, long_name, type)
-    VALUES ( p_uuid, CONCAT_WS('.', p_prefix, v_abbr, p_reference), p_long_name, p_type)
-    ON DUPLICATE KEY UPDATE
-        short_name = VALUES(short_name),
-        long_name  = VALUES(long_name),
-        type       = VALUES(type);
+
+  INSERT INTO uuid_map (uuid, short_name, long_name, type)
+  VALUES (p_uuid, CONCAT_WS('.', p_prefix, v_abbr, p_reference), p_long_name, p_type) AS src
+  ON DUPLICATE KEY UPDATE
+      short_name = src.short_name,
+      long_name  = src.long_name,
+      type       = src.type;
 END$$
 
 DELIMITER ;
