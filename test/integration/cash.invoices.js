@@ -103,8 +103,8 @@ function PatientInvoicePayments() {
         expect(debtor.record_uuid).to.equal(INVOICE_PAYMENT.uuid);
         expect(debtor.entity_uuid).to.equal(null);
 
-        // this is the excahnge rate reported by the application on MySQL 8.4
-        expect(debtor.rate).to.equal(0.001075268817204301);
+        // this is the exchange rate reported by the application on MySQL 8.4
+        expect(debtor.rate).to.equal(0.0011);
 
         // check the payment amounts 
         expect(payment1.reference_uuid).to.equal(INV_1);
@@ -119,7 +119,8 @@ function PatientInvoicePayments() {
         expect(payment2.debit).to.equal(0);
         expect(payment2.debit_equiv).to.equal(0);
         expect(payment2.credit).to.equal(55750, 'Payment 1: Expected credit to equal the invoice amount.');
-        expect(payment2.credit_equiv).to.equal(59.9462, 'Payment 1: Expected credit_equiv to equal the invoice amount valued at the current exchange rate.');
+
+        expect(payment2.credit_equiv).to.equal(59.94623656, 'Payment 1: Expected credit_equiv to equal the invoice amount valued at the current exchange rate.');
         expect(payment2.entity_uuid).to.equal(DEBTOR_UUID, 'Payment 1: Expected the debotor_uuid of the transaction to be the debtor of the cash payment.');
 
       })

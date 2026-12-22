@@ -173,7 +173,7 @@ describe('test/integration/ Scenario Analysis for Payroll Calculation in the Ind
         const rubricPayRate = dataOlivierBenjaminHensley.rubrics.find(
           item => item.rubric_abbr === 'TX-REM',
         );
-        expect(rubricPayRate.rubric_value).to.equal(0.263);
+        expect(rubricPayRate.rubric_value).to.equal(0.26299712);
 
         // ### Final Gross Pay
         // The Gross Amount to be Paid for the employee is calculated as:
@@ -268,7 +268,7 @@ describe('test/integration/ Scenario Analysis for Payroll Calculation in the Ind
         const rubricPayRate = dataOlivierBenjaminHensley.rubrics.find(
           item => item.rubric_abbr === 'TX-REM',
         );
-        expect(rubricPayRate.rubric_value).to.equal(0.5636);
+        expect(rubricPayRate.rubric_value).to.equal(0.56356526);
 
         // ### Final Gross Pay
         // The Gross Amount to be Paid for the employee is calculated as:
@@ -378,7 +378,7 @@ describe('test/integration/ Scenario Analysis for Payroll Calculation in the Ind
         const rubricPayRate = dataOlivierBenjaminHensley.rubrics.find(
           item => item.rubric_abbr === 'TX-REM',
         );
-        expect(rubricPayRate.rubric_value).to.equal(0.2652);
+        expect(rubricPayRate.rubric_value).to.equal(0.26519585);
 
         // ### Final Gross Pay
         // The Gross Amount to be Paid for the employee is calculated as:

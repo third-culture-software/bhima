@@ -173,14 +173,14 @@ INSERT INTO unit VALUES
 (320, 'Budget Report', 'TREE.BUDGET_REPORT', '', 281, '/reports/budget_report'),
 (321, 'Funding Source', 'TREE.FUNDING_SOURCES', '', 1, '/funding_sources');
 
--- Reserved system account type /client_debts
+-- Reserved system account categories
 INSERT IGNORE INTO account_category VALUES
 (1, 'income', 'ACCOUNT.TYPES.INCOME'),
 (2, 'expense', 'ACCOUNT.TYPES.EXPENSE'),
 (3, 'balance', 'ACCOUNT.TYPES.BALANCE'),
 (4, 'title', 'ACCOUNT.TYPES.TITLE');
 
--- Reserved system account category
+-- Reserved system account type
 INSERT IGNORE INTO account_type VALUES
 (1, 'asset', 'ACCOUNT.TYPES.ASSET', 3),
 (2, 'liability', 'ACCOUNT.TYPES.LIABILITY', 3),
@@ -347,7 +347,7 @@ INSERT IGNORE INTO transaction_type (text, type, fixed) VALUES
 ('VOUCHERS.SIMPLE.EXIT_FUNDS_BANK', 'expense', 1),
 ('VOUCHERS.SIMPLE.BANK_CASH_APPROVALS', 'income', 1),
 ('VOUCHERS.SIMPLE.TRANSFER_MONEY_DISBURSEMENT', 'expense', 1),
-('VOUCHERS.SIMPLE.OPERATING_SUBSIDY', 'income', '1');
+('VOUCHERS.SIMPLE.OPERATING_SUBSIDY', 'income', 1);
 
 -- Stock Movement Flux
 INSERT IGNORE INTO flux VALUES
@@ -409,7 +409,7 @@ VALUES (HUID(UUID()), 'Bas-Uele', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
 (HUID(UUID()), 'Kasaï-Central', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
 (HUID(UUID()), 'Kasaï-Oriental', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
 (HUID('f6fc7469-7e58-45cb-b87c-f08af93edade'), 'Kinshasa', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
-(HUID(UUID()), 'Kongo-Centra', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
+(HUID(UUID()), 'Kongo-Central', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
 (HUID(UUID()), 'Kwango', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
 (HUID(UUID()), 'Kwilu', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
 (HUID(UUID()), 'Lomami', HUID('dbe330b6-5cde-4830-8c30-dc00eccd1a5f')),
@@ -478,7 +478,7 @@ INSERT IGNORE INTO cron (label, value) VALUES
 ('CRON.DAILY', '0 1 * * *'),
 ('CRON.WEEKLY', '0 1 * * 0'),
 ('CRON.MONTHLY', '0 1 30 * *'),
-('CRON.YEARLY', '0 1 31 11 *');
+('CRON.YEARLY', '0 1 31 12 *');
 
 -- Survey Form Type
 INSERT IGNORE INTO survey_form_type (id, label, type, is_list) VALUES
@@ -596,3 +596,5 @@ VALUES
 (15, 'REAM', 1),
 (16, 'SACK', 1),
 (17, 'SET', 1);
+
+SET foreign_key_checks = 1;
