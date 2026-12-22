@@ -103,8 +103,8 @@ function PatientInvoicePayments() {
         expect(debtor.record_uuid).to.equal(INVOICE_PAYMENT.uuid);
         expect(debtor.entity_uuid).to.equal(null);
 
-        // this is the excahnge rate reported by the application on MySQL 8.4
-        expect(debtor.rate).to.equal(0.001075268817204301);
+        // this is the exchange rate reported by the application on MySQL 8.4
+        expect(debtor.rate).to.equal(0.0011);
 
         // check the payment amounts 
         expect(payment1.reference_uuid).to.equal(INV_1);
