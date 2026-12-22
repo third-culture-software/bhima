@@ -186,7 +186,7 @@ function buildTransactionQuery(options, posted) {
   // TODO(@jniles) - make this a toggle that we can turn on/off on the client.
   options.includeExchangeRate = true;
   const includeExchangeRate = options.includeExchangeRate
-    ? ', 1 / GetExchangeRate(pro.enterprise_id, c.id, p.trans_date) AS rate'
+    ? ',   CAST(1 AS DECIMAL(27, 18)) / GetExchangeRate(pro.enterprise_id, c.id, p.trans_date) AS rate'
     : '';
 
   const sql = `
@@ -493,7 +493,7 @@ function transformColumns(rows, newRecord, transactionToEdit, setFiscalData) {
   `;
 
   const EXCHANGE_RATE_REVERSE_QUERY = `
-    SELECT ? * IF(enterprise.currency_id = ?, 1, (1 / GetExchangeRate(enterprise.id, ?, ?))) AS amount FROM enterprise
+    SELECT ? * IF(enterprise.currency_id = ?, 1, (CAST(1 AS DECIMAL(27, 18)) / GetExchangeRate(enterprise.id, ?, ?))) AS amount FROM enterprise
     JOIN project ON enterprise.id = project.enterprise_id WHERE project.id = ?;
   `;
 
