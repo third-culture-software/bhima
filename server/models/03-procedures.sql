@@ -562,6 +562,9 @@ BEGIN
       ) AS ledger
       GROUP BY ledger.uuid
     ) AS zz ORDER BY zz.date;
+
+  DELETE FROM stage_cash_references;
+  DELETE FROM stage_cash_records;
 END $$
 
 /*
@@ -666,10 +669,6 @@ BEGIN
       WHERE stage_cash_item.invoice_uuid = invoiceUuid AND stage_cash_item.cash_uuid = cashUuid LIMIT 1;
 
   END LOOP allocateCashPayments;
-
-  DELETE FROM stage_cash_records;
-  DELETE FROM stage_cash_references;
-  DELETE FROM stage_cash_invoice_balances;
 END $$
 
 
@@ -2472,7 +2471,7 @@ CREATE PROCEDURE ImportStock (
   IN inventoryText VARCHAR(100),
   IN inventoryType VARCHAR(30),
   IN inventoryUnit VARCHAR(30),
-  IN inventoryUnitCost DECIMAL(18, 4),
+  IN inventoryUnitCost DECIMAL(19, 8),
   IN inventoryCmm DECIMAL(10, 4),
   IN inventoryConsumable TINYINT,
   IN inventoryIsAsset TINYINT,
@@ -2484,7 +2483,7 @@ CREATE PROCEDURE ImportStock (
   IN stockSerialNumber VARCHAR(40),
   IN stockAcquisitionDate DATE,
   IN stockFundingSource VARCHAR(100),
-  IN inventoryDepreciationRate DECIMAL(18, 4),
+  IN inventoryDepreciationRate DECIMAL(19, 8),
   IN periodId MEDIUMINT
 ) BEGIN
   DECLARE existInventory TINYINT;
@@ -3111,10 +3110,10 @@ CREATE PROCEDURE ImportInventory (
   IN inventoryText VARCHAR(100),
   IN inventoryType VARCHAR(30),
   IN inventoryUnit VARCHAR(30),
-  IN inventoryUnitPrice DECIMAL(18, 4),
+  IN inventoryUnitPrice DECIMAL(19, 8),
   IN inventoryConsumable TINYINT,
   IN inventoryIsAsset TINYINT,
-  IN inventoryDepreciationRate DECIMAL(18, 4),
+  IN inventoryDepreciationRate DECIMAL(19, 8),
   IN inventoryBrand TEXT,
   IN inventoryModel TEXT,
   IN tag VARCHAR(50)
