@@ -113,7 +113,7 @@
     "caniuse-lite": "^1.0.30001812",
     "chart.js": "^4.5.1",
     "chartjs-plugin-datalabels": "^2.2.0",
-    "cron": "^4.4.0",
+    "cron": "^5.0.0",
     "cross-env": "^10.1.0",
     "csv": "^6.6.4",
     "datauri": "^4.1.0",
