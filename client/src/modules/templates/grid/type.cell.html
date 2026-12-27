@@ -1,0 +1,10 @@
+<div class="ui-grid-cell-contents">
+  <span ng-if="row.entity.is_convention" class="fa fa-university text-primary"></span>
+  <span ng-if="row.entity.is_convention" class="text-primary" translate>
+    DEBTOR_GROUP.POLICIES.CONVENTIONED
+  </span>
+  <span ng-if="row.entity.is_non_client_debtor_groups" class="fa fa-home text-success"></span>
+  <span ng-if="row.entity.is_non_client_debtor_groups" class="text-success" translate>
+    DEBTOR_GROUP.POLICIES.NOT_ASSIMILATED_CLIENT
+  </span>
+</div>
