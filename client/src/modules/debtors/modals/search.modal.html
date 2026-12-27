@@ -1,0 +1,147 @@
+<form name="ModalForm" ng-submit="ModalCtrl.submit(ModalForm)" novalidate data-modal="debtor-group-search">
+
+  <div class="modal-header">
+    <ol class="headercrumb">
+      <li class="static" translate>TREE.DEBTOR_GROUP</li>
+      <li class="title" translate>FORM.INFO.SEARCH</li>
+    </ol>
+  </div>
+
+  <div class="modal-body search-modal">
+    <uib-tabset>
+      <uib-tab index="0" heading="{{ 'FORM.LABELS.SEARCH_QUERIES' | translate }}" data-custom-filter-tab>
+        <div class="tab-body">
+
+          <div class="form-group" ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.name.$invalid }">
+            <label class="control-label" translate>
+             FORM.LABELS.GROUP
+            </label>
+            <bh-clear on-clear="ModalCtrl.clear('name')"></bh-clear>
+
+            <input type="text" class="form-control" name="name" ng-model="ModalCtrl.searchQueries.name">
+            <div class="help-block" ng-messages="ModalForm.name.$error" ng-show="ModalForm.$submitted">
+              <div ng-messages-include="modules/templates/messages.tmpl.html"></div>
+            </div>
+          </div>
+
+          <div class="form-group" ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.account_number.$invalid }">
+            <label class="control-label" translate>
+              FORM.LABELS.ACCOUNT_NUMBER
+            </label>
+            <bh-clear on-clear="ModalCtrl.clear('account_number')"></bh-clear>
+
+            <input type="text" class="form-control" name="account_number" ng-model="ModalCtrl.searchQueries.account_number">
+            <div class="help-block" ng-messages="ModalForm.account_number.$error" ng-show="ModalForm.$submitted">
+              <div ng-messages-include="modules/templates/messages.tmpl.html"></div>
+            </div>
+          </div>
+
+          <div class="form-group" ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.note.$invalid }">
+            <label class="control-label" translate>
+              FORM.LABELS.NOTE
+            </label>
+            <bh-clear on-clear="ModalCtrl.clear('note')"></bh-clear>
+
+            <input type="text" class="form-control" name="note" ng-model="ModalCtrl.searchQueries.note">
+            <div class="help-block" ng-messages="ModalForm.note.$error" ng-show="ModalForm.$submitted">
+              <div ng-messages-include="modules/templates/messages.tmpl.html"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <bh-clear on-clear="ModalCtrl.clear('is_convention')"></bh-clear>
+            <label class="control-label" translate>
+              DEBTOR_GROUP.POLICIES.CONVENTIONED
+            </label>
+            <div ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.is_convention.$invalid }"></div>
+
+            <label class="radio-inline">
+              <input type="radio" value='1' name="is_convention" ng-model="ModalCtrl.searchQueries.is_convention">
+              <span translate>FORM.LABELS.YES</span>
+            </label>
+
+            <label class="radio-inline">
+              <input type="radio" value='0' name="is_convention" ng-model="ModalCtrl.searchQueries.is_convention">
+              <span translate>FORM.LABELS.NO</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <bh-clear on-clear="ModalCtrl.clear('is_insolvent')"></bh-clear>
+            <label class="control-label" translate>
+              DEBTOR_GROUP.POLICIES.INSOLVENT
+            </label>
+            <div ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.is_insolvent.$invalid }"></div>
+
+            <label class="radio-inline">
+              <input type="radio" value='1' name="is_insolvent" ng-model="ModalCtrl.searchQueries.is_insolvent">
+              <span translate>FORM.LABELS.YES</span>
+            </label>
+
+            <label class="radio-inline">
+              <input type="radio" value='0' name="is_insolvent" ng-model="ModalCtrl.searchQueries.is_insolvent">
+              <span translate>FORM.LABELS.NO</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <bh-clear on-clear="ModalCtrl.clear('is_non_client_debtor_groups')"></bh-clear>
+            <label class="control-label" translate>
+              DEBTOR_GROUP.POLICIES.NOT_ASSIMILATED_CLIENT
+            </label>
+            <div ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.is_non_client_debtor_groups.$invalid }"></div>
+
+            <label class="radio-inline">
+              <input type="radio" value='1' name="is_non_client_debtor_groups" ng-model="ModalCtrl.searchQueries.is_non_client_debtor_groups">
+              <span translate>FORM.LABELS.YES</span>
+            </label>
+
+            <label class="radio-inline">
+              <input type="radio" value='0' name="is_non_client_debtor_groups" ng-model="ModalCtrl.searchQueries.is_non_client_debtor_groups">
+              <span translate>FORM.LABELS.NO</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <bh-clear on-clear="ModalCtrl.clear('locked')"></bh-clear>
+            <label class="control-label" translate>
+              FORM.LABELS.LOCKED
+            </label>
+            <div ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.locked.$invalid }">
+              <label class="radio-inline">
+                <input type="radio" value='1' name="locked" ng-model="ModalCtrl.searchQueries.locked">
+                <span translate>FORM.LABELS.YES</span>
+              </label>
+              <label class="radio-inline">
+                <input type="radio" value='0' name="locked" ng-model="ModalCtrl.searchQueries.locked">
+                <span translate>FORM.LABELS.NO</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </uib-tab>
+
+      <uib-tab index="1" heading="{{ 'FORM.LABELS.DEFAULTS' | translate }}" data-default-filter-tab>
+        <div class="tab-body">
+          <div class="form-group" ng-class="{ 'has-error' : ModalForm.limit.$invalid }">
+            <label class="control-label" translate>FORM.LABELS.LIMIT</label>
+            <input name="limit" type="number" min="0" bh-integer class="form-control" ng-model="ModalCtrl.defaultQueries.limit" ng-change="ModalCtrl.onSelectLimit(ModalCtrl.defaultQueries.limit)">
+            <div class="help-block" ng-messages="ModalForm.limit.$error">
+              <div ng-messages-include="modules/templates/messages.tmpl.html"></div>
+            </div>
+          </div>
+        </div>
+      </uib-tab>
+
+    </uib-tabset>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-default" ng-click="ModalCtrl.cancel()" data-method="cancel" translate>
+      FORM.BUTTONS.CLOSE
+    </button>
+    <button type="submit" class="btn btn-primary" data-method="submit" translate>
+      FORM.BUTTONS.SUBMIT
+    </button>
+  </div>
+</form>

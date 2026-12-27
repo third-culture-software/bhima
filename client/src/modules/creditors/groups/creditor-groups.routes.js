@@ -12,19 +12,16 @@ angular.module('bhima.routes')
 
       .state('creditorGroups.create', {
         url         : '/create',
-        controller  : 'CreditorGroupController as CreditorGroupCtrl',
         templateUrl : 'modules/creditors/groups/creditor-groups-manage.html',
       })
 
       .state('creditorGroups.list', {
         url         : '/',
-        controller  : 'CreditorGroupController as CreditorGroupCtrl',
         templateUrl : 'modules/creditors/groups/creditor-groups-list.html',
       })
 
       .state('creditorGroups.update', {
         url         : '/:uuid/update',
-        controller  : 'CreditorGroupController as CreditorGroupCtrl',
         templateUrl : 'modules/creditors/groups/creditor-groups-manage.html',
       });
   }]);
