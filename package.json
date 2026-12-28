@@ -160,7 +160,7 @@
     "cssnano": "^10.1.1",
     "del": "^9.0.1",
     "eslint": "^10.0.1",
-    "eslint-plugin-jsdoc": "^65.5.0",
+    "eslint-plugin-jsdoc": "^65.9.1",
     "eslint-plugin-you-dont-need-lodash-underscore": "^6.14.0",
     "globals": "^17.11.0",
     "gulp": "^5.0.1",
