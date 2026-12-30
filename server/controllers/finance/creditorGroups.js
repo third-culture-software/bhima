@@ -22,7 +22,7 @@ function lookupCreditorGroup(Uuid) {
 
 // Lists of Creditor Groups
 async function list(req, res) {
-  let sql = 'SELECT BUID(uuid) as uuid, name FROM creditor_group ;';
+  let sql = 'SELECT BUID(uuid) as uuid, name FROM creditor_group';
 
   if (req.query.detailed === '1') {
     sql = `
