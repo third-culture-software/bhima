@@ -45,6 +45,7 @@ async function list(req, res) {
   const parameters = filters.parameters();
 
   const rows = await db.exec(query, parameters);
+
   res.status(200).json(rows);
 }
 

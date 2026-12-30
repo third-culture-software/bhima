@@ -7,6 +7,7 @@
 const { uuid } = require('../../lib/util');
 const db = require('../../lib/db');
 const BadRequest = require('../../lib/errors/BadRequest');
+const FilterParser = require('../../lib/filter');
 
 // GET /creditor_groups
 function lookupCreditorGroup(Uuid) {
@@ -30,11 +31,21 @@ async function list(req, res) {
         COUNT(creditor.uuid) AS total_creditors, account.number
       FROM creditor_group
       JOIN account ON account.id = creditor_group.account_id
-      LEFT JOIN creditor ON creditor.group_uuid = creditor_group.uuid
-      GROUP BY creditor_group.uuid`;
+      LEFT JOIN creditor ON creditor.group_uuid = creditor_group.uuid`;
   }
 
-  const rows = await db.exec(sql);
+  const filters = new FilterParser(req.query);
+
+  filters.fullText('name', 'name', 'creditor_group');
+  filters.fullText('number', 'number', 'account');
+  filters.equals('locked', 'locked', 'creditor_group');
+
+  filters.setGroup('GROUP BY creditor_group.uuid');
+
+  const query = filters.applyQuery(sql);
+  const parameters = filters.parameters();
+
+  const rows = await db.exec(query, parameters);
   res.status(200).json(rows);
 }
 
