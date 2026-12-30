@@ -1,0 +1,81 @@
+<form name="ModalForm" ng-submit="ModalCtrl.submit(ModalForm)" novalidate data-modal="debtor-group-search">
+
+  <div class="modal-header">
+    <ol class="headercrumb">
+      <li class="static" translate>TREE.CREDITOR_GROUP</li>
+      <li class="title" translate>FORM.INFO.SEARCH</li>
+    </ol>
+  </div>
+
+  <div class="modal-body search-modal">
+    <uib-tabset>
+      <uib-tab index="0" heading="{{ 'FORM.LABELS.SEARCH_QUERIES' | translate }}" data-custom-filter-tab>
+        <div class="tab-body">
+
+          <div class="form-group" ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.name.$invalid }">
+            <label class="control-label" translate>
+             FORM.LABELS.GROUP
+            </label>
+            <bh-clear on-clear="ModalCtrl.clear('name')"></bh-clear>
+
+            <input type="text" class="form-control" name="name" ng-model="ModalCtrl.searchQueries.name">
+            <div class="help-block" ng-messages="ModalForm.name.$error" ng-show="ModalForm.$submitted">
+              <div ng-messages-include="modules/templates/messages.tmpl.html"></div>
+            </div>
+          </div>
+
+          <div class="form-group" ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.number.$invalid }">
+            <label class="control-label" translate>
+              FORM.LABELS.ACCOUNT_NUMBER
+            </label>
+            <bh-clear on-clear="ModalCtrl.clear('number')"></bh-clear>
+
+            <input type="text" class="form-control" name="number" ng-model="ModalCtrl.searchQueries.number">
+            <div class="help-block" ng-messages="ModalForm.number.$error" ng-show="ModalForm.$submitted">
+              <div ng-messages-include="modules/templates/messages.tmpl.html"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <bh-clear on-clear="ModalCtrl.clear('locked')"></bh-clear>
+            <label class="control-label" translate>
+              FORM.LABELS.LOCKED
+            </label>
+            <div ng-class="{ 'has-error' : ModalForm.$submitted && ModalForm.locked.$invalid }">
+              <label class="radio-inline">
+                <input type="radio" value='1' name="locked" ng-model="ModalCtrl.searchQueries.locked">
+                <span translate>FORM.LABELS.YES</span>
+              </label>
+              <label class="radio-inline">
+                <input type="radio" value='0' name="locked" ng-model="ModalCtrl.searchQueries.locked">
+                <span translate>FORM.LABELS.NO</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </uib-tab>
+
+      <uib-tab index="1" heading="{{ 'FORM.LABELS.DEFAULTS' | translate }}" data-default-filter-tab>
+        <div class="tab-body">
+          <div class="form-group" ng-class="{ 'has-error' : ModalForm.limit.$invalid }">
+            <label class="control-label" translate>FORM.LABELS.LIMIT</label>
+            <input name="limit" type="number" min="0" bh-integer class="form-control" ng-model="ModalCtrl.defaultQueries.limit" ng-change="ModalCtrl.onSelectLimit(ModalCtrl.defaultQueries.limit)">
+            <div class="help-block" ng-messages="ModalForm.limit.$error">
+              <div ng-messages-include="modules/templates/messages.tmpl.html"></div>
+            </div>
+          </div>
+        </div>
+      </uib-tab>
+
+    </uib-tabset>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-default" ng-click="ModalCtrl.cancel()" data-method="cancel" translate>
+      FORM.BUTTONS.CLOSE
+    </button>
+    <button type="submit" class="btn btn-primary" data-method="submit" translate>
+      FORM.BUTTONS.SUBMIT
+    </button>
+  </div>
+</form>

@@ -237,6 +237,8 @@ async function list(req, res) {
 
   const filters = new FilterParser(req.query);
 
+  filters.fullText('name', 'name', 'debtor_group');
+  filters.fullText('account_number', 'number', 'account');
   filters.equals('locked', 'locked', 'debtor_group');
   filters.equals('is_convention', 'is_convention', 'debtor_group');
   filters.equals('is_insolvent', 'is_insolvent', 'debtor_group');
