@@ -1,0 +1,9 @@
+<div class="ui-grid-cell-contents">
+  <a ui-sref="patientRegistry({
+    filters : [
+      { key : 'debtor_group_uuid', value : row.entity.uuid, displayValue: row.entity.name },
+      { key : 'period', value : 'allTime' }
+    ]})">
+    <span class="fa fa-bars" aria-hidden="true"></span> <b>{{row.entity.total_debtors}}</b> <span translate> DEBTOR_GROUP.DEBTOR.SUBSCRIBED </span>
+  </a>
+</div>

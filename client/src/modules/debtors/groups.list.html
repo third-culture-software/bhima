@@ -1,110 +1,26 @@
-<div class="container text-center">
-  <div class="row">
-    <div class="col-md-8 col-md-offset-2">
-      <div class="panel panel-default" style="margin-bottom : 0px;">
-        <div class="panel-heading clearfix" style="text-align : left">
+<div class="flex-util bh-filter-bar">
+  <bh-filters
+    filters="GroupCtrl.latestViewFilters"
+    on-remove-filter="GroupCtrl.onRemoveFilter(filter)">
+  </bh-filters>
+</div>
 
-          <a href ng-click="GroupCtrl.toggleFilter()">
-            <span translate>TABLE.COLUMNS.FILTERING.LABEL</span> <span class="caret" ng-class="{'rotate' : GroupCtrl.filterActive}"></span>
-          </a>
+<!-- grid content -->
+<div class="container-fluid">
+  <div
+    id="DebtorGroupGrid"
+    class="grid-full-height-with-filters"
+    ui-grid="GroupCtrl.gridOptions"
+    ui-grid-save-state
+    ui-grid-exporter
+    ui-grid-auto-resize
+    ui-grid-resize-columns
+    ui-grid-move-columns>
 
-          <div class="pull-right">
-            <span class="label label-primary" ng-if="GroupCtrl.sort"><span translate>{{GroupCtrl.sort.key }}</span></span>
-            <span uib-dropdown>
-              <a href uib-dropdown-toggle> <span translate>TABLE.COLUMNS.SORTING.LABEL</span> <span class="caret"></span></a>
-              <ul class="dropdown-menu-right textflow" uib-dropdown-menu>
-                <li ng-repeat="option in GroupCtrl.sortOptions">
-                  <a href ng-click="GroupCtrl.setOrder(option)"><span translate>{{ option.key }}</span></a>
-                </li>
-                <li role="seperator" class="divider"></li>
-                <li><a href ng-click="GroupCtrl.setOrder()"><span class="fa fa-times" aria-hidden="true"></span><span translate> FORM.BUTTONS.CLEAR </span></a></li>
-              </ul>
-            </span>
-          </div>
-        </div>
-
-        <input ng-model="GroupCtrl.filter" ng-show="GroupCtrl.filterActive" class="form-control" placeholder="{{'FORM.PLACEHOLDERS.FILTER_NAME' | translate }}" style="border-radius: 0"/>
-      </div>
-
-      <!-- Pagination rule -->
-      <!-- | limitTo   : GroupCtrl.pageSize : (GroupCtrl.currentPage-1)*GroupCtrl.pageSize -->
-      <div
-        ng-repeat=
-        "debtorGroup in GroupCtrl.debtorGroups
-          | filter    : {name : GroupCtrl.filter}
-          | orderBy   : GroupCtrl.sort.attribute:GroupCtrl.sort.reverse
-          track by debtorGroup.uuid ">
-
-        <div class="panel panel-default" style="margin-bottom : 3px !important;" data-group-entry="{{ debtorGroup.uuid }}">
-          <div class="panel-body text-left">
-            <div class="row">
-              <div class="col-md-6">
-                <h4 style="margin-top : 0px;">
-                  <i class="fa fa-circle" style="color: {{ debtorGroup.color }}"></i> <b>{{debtorGroup.name}}</b>
-                  <span ng-if="debtorGroup.locked" class="fa fa-lock text-danger"></span>
-                </h4>
-                <h4>
-                  <span ng-if="debtorGroup.is_insolvent" class="fa fa-exclamation-triangle text-danger"></span>
-                  <span ng-if="debtorGroup.is_insolvent" class="text-warning" translate>
-                    DEBTOR_GROUP.POLICIES.INSOLVENT
-                  </span>
-                  <span ng-if="debtorGroup.is_convention" class="fa fa-university text-primary"></span>
-                  <span ng-if="debtorGroup.is_convention" class="text-primary" translate>
-                    DEBTOR_GROUP.POLICIES.CONVENTIONED
-                  </span>
-                  <span ng-if="debtorGroup.is_non_client_debtor_groups" class="fa fa-home text-success"></span>
-                  <span ng-if="debtorGroup.is_non_client_debtor_groups" class="text-success" translate>
-                    DEBTOR_GROUP.POLICIES.NOT_ASSIMILATED_CLIENT
-                  </span>
-                </h4>
-                <h5 style="margin-top : 0px;"><span translate> FORM.LABELS.ACCOUNT_NUMBER </span> : <b>{{debtorGroup.account_number}}</b></h5>
-              </div>
-              <div class="col-md-6 text-float-util">
-                <a data-method="update" ui-sref="debtorGroups.update({uuid : debtorGroup.uuid})" class=""><span class="fa fa-pencil-square-o" aria-hidden="true"></span> <span translate>DEBTOR_GROUP.EDIT</span></a>
-              </div>
-            </div>
-            <div class="row" ng-if="debtorGroup.note">
-              <div class="col-md-9">
-                <h5 class="no-top-margin">{{ debtorGroup.note }}</h5>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-md-9">
-                <div class="row">
-                  <div class="col-md-6 textflow">
-                    <span class="fa fa-clock-o" aria-hidden="true"></span> <span translate> FORM.LABELS.CREATED </span> <span am-time-ago="debtorGroup.created_at"></span>
-                  </div>
-
-                  <div class="col-md-6">
-                    <a ui-sref="patientRegistry({
-                      filters : [
-                        { key : 'debtor_group_uuid', value : debtorGroup.uuid, displayValue: debtorGroup.name },
-                        { key : 'period', value : 'allTime' }
-                      ]})">
-                      <span class="fa fa-bars" aria-hidden="true"></span> <b>{{debtorGroup.total_debtors}}</b> <span translate> DEBTOR_GROUP.DEBTOR.SUBSCRIBED </span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pagination component -->
-    <!-- @TODO resolve user experience with paginating and filtering (reducing total number of items) -->
-    <!-- <div class="row"> -->
-    <!--   <div class="col-md-8 col-md-offset-2"> -->
-    <!--     <ul uib-pagination -->
-    <!--       total-items="GroupCtrl.debtorGroups.length" -->
-    <!--       items-per-page="GroupCtrl.pageSize" -->
-    <!--       ng-model="GroupCtrl.currentPage" -->
-    <!--       previous-text="&lsaquo;" -->
-    <!--       next-text="&rsaquo;" -->
-    <!--       boundary-link-numbers="true"> -->
-    <!--     </ul> -->
-    <!--   </div> -->
-    <!-- </div> -->
+    <bh-grid-loading-indicator
+      loading-state="GroupCtrl.loading"
+      empty-state="GroupCtrl.gridOptions.data.length === 0"
+      error-state="GroupCtrl.hasError">
+    </bh-grid-loading-indicator>
   </div>
 </div>
