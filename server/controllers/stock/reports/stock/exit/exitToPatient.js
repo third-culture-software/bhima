@@ -23,7 +23,7 @@ const BASE_SQL = `
   WHERE m.depot_uuid = ?
     AND m.is_exit = ${IS_EXIT}
     AND m.flux_id = ${EXIT_TO_PATIENT_ID}
-    AND m.date >= DATE(?) AND m.date < DATE(?)
+    AND DATE(m.date) >= DATE(?) AND DATE(m.date) <= DATE(?)
 `;
 
 /**

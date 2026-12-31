@@ -19,7 +19,7 @@ const BASE_SQL = `
     JOIN uuid_map dm ON dm.uuid = m.document_uuid
   WHERE 
     m.is_exit = ${IS_EXIT} AND m.flux_id = ${EXIT_TO_DEPOT_ID} AND
-    d.uuid = ? AND m.date >= DATE(?) AND m.date < DATE(?)
+    d.uuid = ? AND DATE(m.date) >= DATE(?) AND DATE(m.date) <= DATE(?)
 `;
 
 /**

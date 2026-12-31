@@ -16,7 +16,7 @@ const BASE_SQL = `
     JOIN user u ON u.id = m.user_id
     JOIN uuid_map dm ON dm.uuid = m.document_uuid
   WHERE m.is_exit = ${IS_EXIT} AND m.flux_id = ${EXIT_TO_LOSS_ID} 
-      AND m.depot_uuid = ? AND m.date >= DATE(?) AND m.date < DATE(?)
+      AND m.depot_uuid = ? AND DATE(m.date) >= DATE(?) AND DATE(m.date) <= DATE(?)
 `;
 
 /**
