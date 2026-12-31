@@ -31,7 +31,7 @@ function fetch(depotUuid, dateFrom, dateTo, showDetails) {
       LEFT JOIN uuid_map dm ON dm.uuid = m.document_uuid
       LEFT JOIN uuid_map dm2 ON dm2.uuid = p.uuid
     WHERE m.is_exit = ${IS_EXIT} AND m.flux_id = ${FROM_PURCHASE} AND d.uuid = ?
-      AND (m.date BETWEEN DATE(?) AND DATE(?))
+      AND (DATE(m.date) >= DATE(?) AND DATE(m.date) <= DATE(?))
     GROUP BY i.uuid
   `;
 
@@ -42,6 +42,7 @@ function fetch(depotUuid, dateFrom, dateTo, showDetails) {
   const _depotUuid = db.bid(depotUuid);
   const _dateFrom = new Date(dateFrom);
   const _dateTo = new Date(dateTo);
+
   return db.exec(query, [_depotUuid, _dateFrom, _dateTo]);
 }
 
