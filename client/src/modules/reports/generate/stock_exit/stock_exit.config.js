@@ -57,7 +57,7 @@ function StockExitConfigController(Notify, SavedReports, AppCache, reportData, $
   };
 
   vm.onSelectCurrency = currency => {
-    vm.reportDetails.currency_id = currency.id;
+    vm.reportDetails.currencyId = currency.id;
   };
 
   vm.clearPreview = () => {
