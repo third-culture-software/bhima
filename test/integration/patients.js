@@ -143,6 +143,13 @@ describe('test/integration/patients Patients API', () => {
         .catch(helpers.handler);
     });
 
+    it('GET /patients combines the origin location with the other filters', async () => {
+      // all the test patients come from Kinshasa
+      const res = await agent.get('/patients/').query({ originLocationLabel : 'Kinshasa', display_name : 'Test', sex : 'M' });
+      helpers.api.listed(res, 1);
+      expect(res.body[0].display_name).to.equal('Test 2 Patient');
+    });
+
     it('GET /patients with `name` and `reference` parameters for the priority of reference', () => {
       const conditions = { display_name : 'Test', reference : 'PA.TPA.1' };
       return agent.get('/patients')
