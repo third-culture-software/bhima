@@ -32,13 +32,15 @@ function VisitsAdmissionController(ModalInstance, Patients, Visits, Notify,
   vm.cancel = ModalInstance.close;
   vm.admit = admit;
 
-  vm.visit = {
+  // these defaults describe the admission.  They must not be sent on discharge, or they
+  // would overwrite what was recorded when the patient was admitted.
+  vm.visit = isAdmission ? {
     hospitalized : 0,
     inside_health_zone : 1,
     is_new_case : 1,
     is_refered : 0,
     is_pregnant : 0,
-  };
+  } : {};
 
   vm.onBedRoomSelect = bed => {
     vm.visit.bed = bed;
