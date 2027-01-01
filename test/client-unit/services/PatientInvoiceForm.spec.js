@@ -120,6 +120,19 @@ describe('test/client-unit/services/PatientInvoiceForm', () => {
     expect(form.details.service_uuid).to.equal(service.uuid);
   });
 
+  it('#constructor() keeps the service selected before the services are downloaded', () => {
+    const [defaultService, selectedService] = Mocks.services();
+    form = new PatientInvoiceForm('InvoiceTestKey');
+
+    // the user is faster than the network
+    form.setService(selectedService);
+    httpBackend.flush();
+
+    expect(form.services).to.have.length(Mocks.services().length);
+    expect(form.details.service_uuid).to.equal(selectedService.uuid);
+    expect(form.details.service_uuid).to.not.equal(defaultService.uuid);
+  });
+
   it('#setPatient() sets the patient and downloads relevant data', () => {
     const patient = Mocks.patient();
     form.setPatient(patient);
