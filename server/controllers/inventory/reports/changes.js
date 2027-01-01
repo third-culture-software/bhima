@@ -76,7 +76,8 @@ async function inventoryChanges(req, res) {
   const currencyId = req.session.enterprise.currency_id;
 
   const report = new ReportManager(TEMPLATE, metadata, params);
-  const { dateFrom, dateTo } = params;
+  const dateFrom = new Date(params.dateFrom);
+  const dateTo = new Date(params.dateTo);
 
   const inventorySql = `
     SELECT BUID(iv.uuid) AS uuid, iv.code, iv.text AS label, iv.created_at,
@@ -89,7 +90,7 @@ async function inventoryChanges(req, res) {
       JOIN inventory_unit ivu ON iv.unit_id = ivu.id
     WHERE iv.uuid IN (
       SELECT inventory_log.inventory_uuid FROM inventory_log
-      WHERE inventory_log.log_timestamp BETWEEN DATE(?) AND DATE(?)
+      WHERE DATE(inventory_log.log_timestamp) BETWEEN DATE(?) AND DATE(?)
     )
     ORDER BY ivg.name, iv.text;
   `;
@@ -99,7 +100,7 @@ async function inventoryChanges(req, res) {
       ivl.log_timestamp
     FROM inventory_log ivl
       JOIN user u ON u.id = ivl.user_id
-    WHERE ivl.log_timestamp BETWEEN DATE(?) AND DATE(?)
+    WHERE DATE(ivl.log_timestamp) BETWEEN DATE(?) AND DATE(?)
       AND ivl.text->"$.action" = "UPDATE"
     ORDER BY ivl.log_timestamp DESC;
   `;
