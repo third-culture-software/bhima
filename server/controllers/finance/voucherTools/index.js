@@ -6,14 +6,12 @@
  * @requires db
  * @requires journal
  * @requires vouchers
- * @requires transactions
  */
 const debug = require('debug')('bhima:finance:voucherTools');
 const db = require('../../../lib/db');
 
 const journal = require('../journal');
 const vouchers = require('../vouchers');
-const transactions = require('../transactions');
 
 exports.correct = correct;
 
@@ -113,7 +111,7 @@ async function correctTransaction(transactionDetails, correction, userId) {
     // all transactions successful, package results with all generate ids
     return actions;
   } catch (e) {
-    await correctionErrorHandler(actions);
+    await correctionErrorHandler(actions, transactionUuid);
     throw e;
   }
 }
@@ -123,49 +121,27 @@ async function correctTransaction(transactionDetails, correction, userId) {
 /**
  *
  * @param actions
+ * @param transactionUuid - the uuid of the original transaction
  */
-async function correctionErrorHandler(actions) {
-  // @TODO(sfount) cleaning up after transactions/ creations turned out to be a lot
-  //               more involved than I had originally anticipated
-
-  // @TODO(sfount) thoroughly clean test up procedures in integration tests
-
-  // ensure all potential operations that have taken place are cleaned up
-  const cleanupVoucherItemsQuery = 'DELETE FROM voucher_item WHERE voucher_uuid IN (?)';
-  const cleanupVoucherQuery = 'DELETE FROM voucher WHERE uuid IN (?)';
-  const cleanupEntityQuery = 'CALL UndoEntityReversal(?)';
-  const voucherIds = Object.keys(actions)
-    .filter(key => key && actions[key].uuid)
-    .map(key => db.bid(actions[key].uuid));
-
-  if (!voucherIds.length) {
+async function correctionErrorHandler(actions, transactionUuid) {
+  // the correction voucher is created in a single database transaction, so the reversal is the
+  // only operation that may have to be undone
+  if (!actions.reversal) {
     return;
   }
 
+  // the original document (invoice, cash payment or voucher) is no longer reversed
   try {
-    await db.exec(cleanupVoucherItemsQuery, [voucherIds]);
+    await db.exec('CALL UndoEntityReversal(?)', [db.bid(transactionUuid)]);
   } catch (e) {
-    debug('#correctionErrorHandler: voucher items cleanup failed with %j', e);
+    debug('#correctionErrorHandler: undoing the reversal failed with %j', e);
   }
 
+  // remove the reversal voucher and its rows in the posting journal
   try {
-    await db.exec(cleanupVoucherQuery, [voucherIds]);
+    await vouchers.safelyDeleteVoucher(actions.reversal.uuid);
   } catch (e) {
-    debug('#correctionErrorHandler: voucher cleanup failed with %j', e);
-  }
-
-  // if anything has happened at all successfully it will be the reversal step
-  // this is the only document that could have been an entity that was reversed
-  try {
-    await db.exec(cleanupEntityQuery, [db.bid(actions.reversal.uuid)]);
-  } catch (e) {
-    debug('#correctionErrorHandler: voucher cleanup failed with %j', e);
-  }
-
-  try {
-    await transactions.deleteTransaction(actions.reversal.uuid);
-  } catch (e) {
-    debug('#correctionErrorHandler: deleteTransaction failed with %j', e);
+    debug('#correctionErrorHandler: removing the reversal voucher failed with %j', e);
   }
 }
 
