@@ -14,7 +14,7 @@ const FilterParser = require('../../../lib/filter');
 const mailer = require('../../../lib/mailer');
 const auth = require('../../auth');
 const dbReports = require('../../report.handlers');
-const { addDynamicDatesOptions } = require('./utils');
+const { addDynamicDatesOptions, getScheduledReferenceDate } = require('./utils');
 const { addFiscalYearOptions } = require('./fiscal');
 
 const CURRENT_JOBS = new Map();
@@ -141,7 +141,7 @@ async function create(req, res) {
 
   const result = await db.exec(query, [cron]);
   const created = await lookup(result.insertId);
-  await createEmailReportJob(created, sendEmailReportDocument, created);
+  await createEmailReportJob(created, sendScheduledEmailReport, created);
 
   res.status(201).json({ id : result.insertId });
 }
@@ -188,7 +188,7 @@ async function launchCronEmailReportJobs() {
     const records = await find();
     if (!records.length) { return; }
 
-    const jobs = records.map(record => createEmailReportJob(record, sendEmailReportDocument, record));
+    const jobs = records.map(record => createEmailReportJob(record, sendScheduledEmailReport, record));
     await Promise.all(jobs);
 
     debug('Reports scanned successfully');
@@ -223,11 +223,20 @@ The BHIMA team
  
 
 /**
+ * @function sendScheduledEmailReport
+ * @description sends the report of the period that just ended
+ * @param {object} record A row of cron email report
+ */
+function sendScheduledEmailReport(record) {
+  return sendEmailReportDocument(record, getScheduledReferenceDate());
+}
+
+/**
  * @function sendEmailReportDocument
  * @param {object} record A row of cron email report
- * @param {object} options The report options
+ * @param {Date} referenceDate A date in the period of the report, if it has dynamic dates
  */
-async function sendEmailReportDocument(record) {
+async function sendEmailReportDocument(record, referenceDate = new Date()) {
   try {
     const contacts = await loadContacts(record.entity_group_uuid);
 
@@ -240,7 +249,7 @@ async function sendEmailReportDocument(record) {
     let options = JSON.parse(record.params);
     // dynamic dates in the report params if needed
     if (record.has_dynamic_dates) {
-      options = addDynamicDatesOptions(record.cron_id, options);
+      options = addDynamicDatesOptions(record.cron_id, options, referenceDate);
       options = await addFiscalYearOptions(options);
     }
 
