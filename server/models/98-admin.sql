@@ -130,6 +130,10 @@ END $$
  zRecalculatePeriodTotals
 
  Removes all data from the period_total table and rebuilds it.
+
+ NOTE: the opening balances (period 0) and the closing entries of the closed fiscal years
+ (last period) are kept, since they are not in the general ledger and cannot be rebuilt
+ from it.  These are the only periods without dates.
 */
 DROP PROCEDURE IF EXISTS zRecalculatePeriodTotals$$
 CREATE PROCEDURE zRecalculatePeriodTotals()
@@ -140,7 +144,7 @@ BEGIN
   WHERE period_id IN (
     SELECT id
     FROM period
-    WHERE number <> 0
+    WHERE start_date IS NOT NULL
   );
 
   INSERT INTO period_total (enterprise_id, fiscal_year_id, period_id, account_id, credit, debit)
