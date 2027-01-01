@@ -2240,14 +2240,16 @@ BEGIN
     credit = period_total.credit + src.credit,
     debit = period_total.debit + src.debit;
 
-  -- write into cost_center_aggregate
-  INSERT INTO cost_center_aggregate (period_id, debit, credit, cost_center_id)
+  -- write into cost_center_aggregate, keeping income and expense apart
+  INSERT INTO cost_center_aggregate (period_id, debit, credit, cost_center_id, is_income)
   SELECT * FROM (
-    SELECT period_id, SUM(debit_equiv) AS debit, SUM(credit_equiv) AS credit, cost_center_id
-    FROM posting_journal
-    WHERE cost_center_id IS NOT NULL
-      AND record_uuid IN (SELECT record_uuid FROM stage_trial_balance_transaction)
-    GROUP BY period_id, cost_center_id
+    SELECT pj.period_id, SUM(pj.debit_equiv) AS debit, SUM(pj.credit_equiv) AS credit, pj.cost_center_id,
+      IF(a.type_id = 4, 1, 0) AS is_income
+    FROM posting_journal AS pj
+      JOIN account AS a ON a.id = pj.account_id
+    WHERE pj.cost_center_id IS NOT NULL
+      AND pj.record_uuid IN (SELECT record_uuid FROM stage_trial_balance_transaction)
+    GROUP BY pj.period_id, pj.cost_center_id, is_income
   ) AS src
   ON DUPLICATE KEY UPDATE
     debit = cost_center_aggregate.debit + src.debit,
