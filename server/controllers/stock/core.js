@@ -556,7 +556,10 @@ async function getLotsDepot(depotUuid, params, finalClause) {
   db.convert(innerParams, innerProperties);
 
   // remove all these keys from the params object since they will be applied by the innerParams object.
-  params = Object.fromEntries(Object.entries(params).filter(([key]) => !innerProperties.includes(key)));
+  // dateTo is applied there too: it gives the quantities in stock at that date, so it must filter the movements
+  // before they are summed, and not the entry date of the lot.
+  const innerKeys = [...innerProperties, 'dateTo'];
+  params = Object.fromEntries(Object.entries(params).filter(([key]) => !innerKeys.includes(key)));
 
   const innerFilters = new FilterParser(innerParams);
 
@@ -570,6 +573,7 @@ async function getLotsDepot(depotUuid, params, finalClause) {
   innerFilters.equals('period_id');
   innerFilters.equals('purchase_uuid', 'entity_uuid', 'sm');
   innerFilters.equals('stock_requisition_uuid');
+  innerFilters.dateTo('dateTo', 'date', 'sm');
 
   // NOTE(@jniles):
   // this filters the lots on the entity_uuid associated with the text reference.  It is
