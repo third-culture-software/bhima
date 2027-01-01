@@ -98,14 +98,6 @@ function requestOpenDebtors(params) {
 
   const debtorQuery = buildDebtQuery(showDetailedView, source, dateCondition, ordering);
 
-  const aggregateQuery = `
-    SELECT COUNT(DISTINCT(entity_uuid)) as numDebtors, SUM(debit_equiv - credit_equiv) as balance
-    FROM ${source}
-    WHERE entity_uuid IS NOT NULL
-    ${dateCondition}
-    AND (debit_equiv - credit_equiv) > 0
-  `;
-
   const debtorReport = {
     details : {
       showDetailedView,
@@ -122,10 +114,13 @@ function requestOpenDebtors(params) {
     })
     .then((debtorsDebts) => {
       debtorReport.debtors = debtorsDebts;
-      return db.one(aggregateQuery);
-    })
-    .then((aggregateDebts) => {
-      debtorReport.aggregates = aggregateDebts;
+
+      // the totals of the debtors listed in the report
+      debtorReport.aggregates = {
+        numDebtors : debtorsDebts.length,
+        balance : debtorsDebts.reduce((total, debtor) => total + debtor.balance, 0),
+      };
+
       return debtorReport;
     });
 }
