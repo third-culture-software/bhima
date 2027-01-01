@@ -769,7 +769,7 @@ function find(options) {
 
   const patientGroupStatement = `(
     SELECT COUNT(uuid) FROM patient_assignment where patient_uuid = p.uuid AND patient_group_uuid = ?
-  ) = 1`;
+  ) >= 1`;
 
   filters.custom('patient_group_uuid', patientGroupStatement);
   filters.equals('debtor_group_uuid', 'group_uuid', 'd');

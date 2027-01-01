@@ -324,6 +324,20 @@ function MergePatients() {
     other : [mockPatientDoublonUuid],
   };
 
+  // both patients are in the first group, only the doublon is in the second one
+  const sharedGroup = '112a9fb5-847d-4c6a-9b20-710fa8b4da22';
+  const doublonGroup = '0b8fcc00-8640-479d-872a-31d36361fcfd';
+
+  it('POST /patients/:uuid/groups assigns groups to both patients', async () => {
+    let res = await agent.post(`/patients/${mockPatientUuid}/groups`)
+      .send({ assignments : [sharedGroup] });
+    expect(res).to.have.status(200);
+
+    res = await agent.post(`/patients/${mockPatientDoublonUuid}/groups`)
+      .send({ assignments : [sharedGroup, doublonGroup] });
+    expect(res).to.have.status(200);
+  });
+
   it('POST /patients/merge will merge two patients into one', () => {
     return agent.post('/patients/merge')
       .send(params)
@@ -342,6 +356,24 @@ function MergePatients() {
         helpers.api.listed(res, 267);
       })
       .catch(helpers.handler);
+  });
+
+  it('GET /patients/:uuid/groups lists each group of the merged patients once', async () => {
+    const res = await agent.get(`/patients/${mockPatientUuid}/groups`);
+    helpers.api.listed(res, 2);
+    expect(res.body.map(group => group.uuid.toLowerCase().replaceAll('-', ''))).to.have.members(
+      [sharedGroup, doublonGroup].map(uuid => uuid.replaceAll('-', '')),
+    );
+  });
+
+  it('GET /patients finds the merged patient by patient group', async () => {
+    const res = await agent.get('/patients').query({ patient_group_uuid : sharedGroup });
+    helpers.api.listed(res, 1);
+    expect(res.body[0].display_name).to.equal('Mock Patient First');
+
+    const groups = await agent.get('/patients/groups');
+    const group = groups.body.find(({ name }) => name === 'Test Patient Group 3');
+    expect(group.patientNumber).to.equal(1);
   });
 }
 
