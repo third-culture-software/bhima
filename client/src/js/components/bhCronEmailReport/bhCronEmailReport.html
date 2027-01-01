@@ -57,8 +57,8 @@
         <tr ng-repeat="item in $ctrl.list track by item.id">
           <td><span class="text-action" ng-click="$ctrl.details(item.id)">{{ item.label}}</span></td>
           <td><a ui-sref="entityGroup">{{ item.entity_group_label }}</a> <i>(<span translate>{{ item.cron_label }}</span>)</i></td>
-          <td><span ng-if="item.last_send"><span translate>CRON.LAST</span><br> {{ item.last_send | date:'dd MMMM yyyy, hh:mm' }}</span></td>
-          <td><span ng-if="item.next_send"><span translate>CRON.NEXT</span><br> {{ item.next_send | date:'dd MMMM yyyy, hh:mm' }}</span></td>
+          <td><span ng-if="item.last_send"><span translate>CRON.LAST</span><br> {{ item.last_send | date:'dd MMMM yyyy, HH:mm' }}</span></td>
+          <td><span ng-if="item.next_send"><span translate>CRON.NEXT</span><br> {{ item.next_send | date:'dd MMMM yyyy, HH:mm' }}</span></td>
           <td>
             <a class="text-info" ng-if="!$ctrl.sendingPending" href ng-click="$ctrl.send(item.id)">
               <i class="fa fa-send"></i> <span translate>CRON.SEND</span>

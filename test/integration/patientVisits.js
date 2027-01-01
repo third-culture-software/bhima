@@ -65,6 +65,14 @@ describe('test/integration/patientVisits Patient Visits (/patients/:uuid/visits)
       .catch(helpers.api.handler);
   });
 
+  it('GET /reports/medical/patients/:uuid/visits shows the time of the visits on 24 hours', async () => {
+    const res = await agent.get(`/reports/medical/patients/${patientUuid}/visits`).query({ renderer : 'html' });
+    expect(res).to.have.status(200);
+
+    // the patient was admitted at 14:25
+    expect(res.text).to.contain('14/11/2015 14:25');
+  });
+
   it('POST /patients/:uuid/visits/admission starts a new patient visit', () => {
     return agent.post(`/patients/${patientUuid}/visits/admission`)
       .send(visitOptions)
