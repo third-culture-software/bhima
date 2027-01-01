@@ -108,6 +108,27 @@ describe('test/integration/fiscalYear Fiscal Year', () => {
       .catch(helpers.handler);
   });
 
+  it('PUT /fiscal/:id/closing carries over the results of the previous years', async () => {
+    // closing 2016 moved its result into the closing account, as an opening balance of 2017
+    const opening2017 = await agent.get(`/fiscal/${YEAR_TO_CLOSE + 1}/opening_balance`);
+    const result2016 = opening2017.body.find(account => account.id === newFiscalYear.closing_account);
+    expect(result2016.credit).to.equal(5.13);
+
+    // closing 2017 with the same account must not lose the result of 2016
+    const res = await agent.put(`/fiscal/${YEAR_TO_CLOSE + 1}/closing`)
+      .send({ params : { account_id : newFiscalYear.closing_account } });
+    expect(res).to.have.status(200);
+
+    const opening2018 = await agent.get(`/fiscal/${YEAR_TO_CLOSE + 2}/opening_balance`);
+    const result = opening2018.body.find(account => account.id === newFiscalYear.closing_account);
+    expect(result.credit).to.equal(5.13);
+
+    // the opening balance is balanced
+    const sum = key => opening2018.body.reduce((total, account) => total + account[key], 0);
+    expect(sum('debit')).to.equal(5.13);
+    expect(sum('credit')).to.equal(5.13);
+  });
+
   it('DELETE /fiscal/:id deletes a fiscal year', () => {
     return agent.delete(`/fiscal/${newFiscalYear.id}`)
       .then(res => {
