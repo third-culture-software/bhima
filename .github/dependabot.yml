@@ -43,3 +43,12 @@ updates:
           - 4.2.2
     cooldown:
       default-days: 7
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
