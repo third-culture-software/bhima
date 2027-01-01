@@ -54,6 +54,7 @@ module.exports = {
   getDailyStockConsumption,
   lookupLotByUuid,
   addLotTags,
+  updateQuantityInStockAfterMovement,
 };
 
 /**
@@ -1630,4 +1631,31 @@ async function addLotTags(lots) {
   });
 
   return lots;
+}
+
+/**
+ * @param inventoryUuids
+ * @param mvmtDate
+ * @param depotUuid
+ * @function updateQuantityInStockAfterMovement
+ * @description
+ * This function is called after each stock movement to ensure that the quantity in stock is updated in
+ * the stock_movement_status table.  It takes in an array of inventory uuids, the date, and the depot's
+ * identifier.  To reduce churn, it first filers out duplicate inventory uuids before calling the stored
+ * procedure.
+ */
+function updateQuantityInStockAfterMovement(inventoryUuids, mvmtDate, depotUuid) {
+  const txn = db.transaction();
+
+  // loop through the inventory uuids, queuing up them to rerun
+  inventoryUuids.forEach(uid => {
+    txn.addQuery(`CALL StageInventoryForAMC(?)`, [db.bid(uid)]);
+  });
+
+  txn.addQuery(`CALL ComputeStockStatusForStagedInventory(DATE(?), ?)`, [
+    new Date(mvmtDate),
+    db.bid(depotUuid),
+  ]);
+
+  return txn.execute();
 }
