@@ -27,7 +27,7 @@ function AssetsSearchModalController(data, util, Store, Instance, Stock, SearchM
   const searchQueryOptions = [
     'depot_uuid', 'inventory_uuid', 'group_uuid', 'label',
     'is_assigned', 'entry_date_from', 'entry_date_to', 'tags',
-    'funding_source_uuid',
+    'funding_source_uuid', 'assigned_to_uuid',
   ];
 
   // displayValues will be an id:displayValue pair

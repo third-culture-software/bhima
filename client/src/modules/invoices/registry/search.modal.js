@@ -42,7 +42,7 @@ function InvoiceRegistrySearchModalController(
   // @TODO ideally these should be passed in when the modal is initialised
   //       these are known when the filter service is defined
   const searchQueryOptions = [
-    'is_caution', 'reference', 'cashbox_id', 'user_id', 'reference_patient',
+    'is_caution', 'reference', 'cashbox_id', 'user_id', 'patientReference',
     'currency_id', 'reversed', 'service_uuid', 'debtor_group_uuid', 'description',
     'project_id',
   ];

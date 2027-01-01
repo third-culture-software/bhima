@@ -21,7 +21,7 @@ function SearchInventoriesModalController(data, Instance, Store, Periods, util, 
   const vm = this;
   const changes = new Store({ identifier : 'key' });
   const searchQueryOptions = [
-    'depot_uuid', 'inventory_uuid', 'status', 'require_po',
+    'depot_uuid', 'inventory_uuid', 'status', 'require_po', 'group_uuid', 'tags', 'show_only_risky',
   ];
 
   vm.filters = data;
