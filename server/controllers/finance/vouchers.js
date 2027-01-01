@@ -461,7 +461,10 @@ async function safelyDeleteVoucher(guid) {
   `;
 
   const TOGGLE_VOUCHER_REVERSAL = `
-      UPDATE voucher SET voucher.reversed = 0 WHERE voucher.uuid = ?;
+    UPDATE voucher AS original
+      JOIN voucher ON original.uuid = voucher.reference_uuid
+      SET original.reversed = 0
+      WHERE voucher.uuid = ?;
   `;
 
   await shared.isRemovableTransaction(guid);
