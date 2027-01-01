@@ -319,6 +319,36 @@ describe('test/integration/vouchers The vouchers HTTP endpoint', () => {
       .catch(helpers.handler);
   });
 
+  it('POST /vouchers creates vouchers at midnight on the first and the last day of a fiscal year', async () => {
+    // a date typed by hand in a form has no time
+    const dates = { 202201 : new Date(2022, 0, 1), 202212 : new Date(2022, 11, 31) };
+
+    for (const [period, date] of Object.entries(dates)) {
+      const record = {
+        uuid : helpers.uuid(),
+        date,
+        currency_id : 2,
+        amount : 10,
+        description : 'A voucher at midnight',
+        type_id : 1,
+        items : [
+          { account_id : 190, debit : 10, credit : 0 },
+          { account_id : 187, debit : 0, credit : 10 },
+        ],
+      };
+
+      let res = await agent.post('/vouchers').send({ voucher : record });
+      helpers.api.created(res);
+
+      res = await agent.get(`/journal/${record.uuid}`);
+      expect(res.body[0].period_id).to.equal(Number(period));
+
+      // leave the vouchers as they were
+      res = await agent.delete(`/transactions/${record.uuid}`);
+      expect(res).to.have.status(201);
+    }
+  });
+
   it('POST /vouchers create a voucher record For Paiement Salary', () => {
     return agent.post('/vouchers')
       .send({ voucher : voucherPaymentSalary })
