@@ -159,7 +159,7 @@ async function processPeriodicIndicators(options) {
  * @param {object} periodicIndicators
  */
 function formatIndicatorsPeriodicValues(periodicIndicators) {
-  return periodicIndicators.reduce((acc, curr) => {
+  return Object.values(periodicIndicators).reduce((acc, curr) => {
     Object.entries(curr).forEach(([key, value]) => {
       acc[key] ??= []; // Only assigns [] if acc[key] is null or undefined
       acc[key].push(value);
@@ -178,19 +178,16 @@ function formatIndicatorsPeriodicValues(periodicIndicators) {
 function mergeIndicatorsByPeriod(collection) {
   const { summaryIndicators, lastValueIndicators } = collection;
 
-  const merged = { ...structuredClone(lastValueIndicators), ...structuredClone(summaryIndicators) };
+  // both lists are sorted the same way, so the nth rows belong together
+  const nbRows = Math.max(summaryIndicators.length, lastValueIndicators.length);
+  const merged = Array.from({ length : nbRows }, (_, i) => ({ ...lastValueIndicators[i], ...summaryIndicators[i] }));
 
-  return Object.values(merged).reduce((acc, item) => {
-    const key = item.period_start;
-    if (!acc[key]) {
-      acc[key] = [];
-    }
-    acc[key].push(item);
+  // one object (not an array) per period
+  return merged.reduce((acc, item) => {
+    acc[item.period_start] ??= item;
     return acc;
   }, {});
 }
-
-
 
 /**
  * hospitalization indicators
