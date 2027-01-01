@@ -216,7 +216,7 @@ async function config(req, res) {
   configuration.currencyId = currencyId;
   configuration.userId = userId;
   configuration.projectId = projectId;
-  configuration.pensionFundTransactionType = postingPensionFundTransactionType;
+  configuration.postingPensionFundTransactionType = postingPensionFundTransactionType;
 
   // format the dates for labels used in the various voucher description
   configuration.periodPayroll = moment(configuration.dateTo).format('MM-YYYY');
