@@ -210,6 +210,44 @@ describe('test/integration/indicators The indicators file API', () => {
       .catch(helpers.handler);
   });
 
+  it('GET /indicators/dashboards computes the indicators from the indicator files', async () => {
+    const res = await agent.get('/indicators/dashboards')
+      .query({ dateFrom : '2019-01-01', dateTo : '2019-02-28' });
+
+    expect(res).to.have.status(200);
+
+    const { indicators, periodicIndicators } = res.body;
+
+    // January and February 2019 have 59 days
+    expect(indicators.hospitalization.totalBeds.value).to.equal(10);
+    expect(indicators.hospitalization.bedOccupationRate.value).to.be.closeTo((10 / 59 / 10) * 100, 0.001);
+    expect(indicators.hospitalization.averageHospitalizationDays.value).to.equal(1);
+    expect(indicators.hospitalization.deathRate.value).to.equal(10);
+
+    expect(indicators.staff.doctorOverStaff.value).to.equal(650);
+    expect(indicators.staff.dailyVisit.value).to.be.closeTo(10 / 59, 0.001);
+
+    expect(indicators.finance.autoFinancing.value).to.equal(-50);
+    expect(indicators.finance.ratioTurnOver.value).to.equal(2);
+
+    // values by period, used by the charts: the file was created for January, which has 31 days
+    const [january] = periodicIndicators.hospitalization.bedOccupationRate;
+    expect(periodicIndicators.hospitalization.bedOccupationRate).to.have.length(1);
+    expect(january.period).to.equal('2019-01-01');
+    expect(january.value).to.be.closeTo((10 / 31 / 10) * 100, 0.001);
+
+    expect(periodicIndicators.staff.surgeryByDoctor[0].value).to.be.closeTo(10 / 45, 0.001);
+    expect(periodicIndicators.finance.ratioCurrent[0].value).to.equal(2);
+  });
+
+  it('GET /reports/indicators_report shows the computed indicators', async () => {
+    const res = await agent.get('/reports/indicators_report')
+      .query({ dateFrom : '2019-01-01', dateTo : '2019-02-28', renderer : 'json' });
+
+    expect(res).to.have.status(200);
+    expect(res.body.indicators.staff.doctorOverStaff.value).to.equal(650);
+  });
+
   it('POST /indicators/hospitalization forbid creation of existing indicator file', () => {
     return agent.post('/indicators/hospitalization')
       .send(hospitalizationIndicatorFile)
