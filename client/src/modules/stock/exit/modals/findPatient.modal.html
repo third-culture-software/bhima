@@ -39,7 +39,7 @@
               name="invoice">
             <span>
               <strong>{{ invoice.reference }}: {{ invoice.debit | currency: $ctrl.enterprise.currency_id }}</strong>
-              - ({{ invoice.date | date:'dd/MM/yyyy, hh:mm' }})
+              - ({{ invoice.date | date:'dd/MM/yyyy, HH:mm' }})
             </span>
             <p>{{invoice.description}}</p>
           </label>
