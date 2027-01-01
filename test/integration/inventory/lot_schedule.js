@@ -40,9 +40,10 @@ describe('test/integration/inventory/lot_schedule Inventory lots schedule HTML R
         expect(B.label).to.equal('QUININE-B');
         compareDate(startB, today, 'Lot QUININE-B start date error');
         compareDate(endB, moment(today).add(1, 'months').toDate(), 'Lot QUININE-B end date error');
-        expect(B.quantity_used).to.equal(0);
-        expect(B.quantity_wasted).to.equal(15);
-        expect(B.value_wasted).to.equal(12);
+        // Note: 5 units were consumed two weeks ago, so the average consumption is 5 / 6 per month
+        expect(B.quantity_used).to.equal(1);
+        expect(B.quantity_wasted).to.equal(14);
+        expect(B.value_wasted).to.be.closeTo(11.2, 0.001);
 
         // Check the second lot
         const C = lots[1];
@@ -50,11 +51,11 @@ describe('test/integration/inventory/lot_schedule Inventory lots schedule HTML R
         const endC = new Date(C.end_date);
         expect(C.label).to.equal('QUININE-C');
         compareDate(startC, endB, 'Lot QUININE-C start date error');
-        compareDate(endC, moment(startC).add(numMonths, 'months').toDate(), 'Lot QUININE-C end date error');
-        // Note: Nothing wasted because the expiration date is after our interval
-        expect(C.quantity_used).to.equal(50);
-        expect(C.quantity_wasted).to.equal(0);
-        expect(C.value_wasted).to.equal(0);
+        // Note: this lot expires in two years, before it can be consumed
+        compareDate(endC, moment(today).add(2, 'years').toDate(), 'Lot QUININE-C end date error');
+        expect(C.quantity_used).to.equal(20);
+        expect(C.quantity_wasted).to.equal(30);
+        expect(C.value_wasted).to.equal(60);
       })
       .catch(helpers.handler);
   });

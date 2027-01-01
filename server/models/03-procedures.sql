@@ -2777,10 +2777,10 @@ CREATE PROCEDURE GetAMC(
     MIN(sms.date),
     MAX(sms.date),
 
-    -- NOTE(@jniles): sum_* fields are monotonically increasing, so the MAX is the last,
-    -- MIN is the first
-    MAX(sms.sum_out_quantity_consumption) - MIN(sms.sum_out_quantity_consumption),
-    MAX(sms.sum_out_quantity_exit) - MIN(sms.sum_out_quantity_exit)
+    -- NOTE: do not subtract the first sum_* value from the last one.  The first value already
+    -- includes the movements of its own day, so they would be lost.
+    SUM(sms.out_quantity_consumption),
+    SUM(sms.out_quantity_exit)
 
   INTO
     _sum_stock_out_day,
