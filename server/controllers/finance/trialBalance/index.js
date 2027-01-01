@@ -103,7 +103,9 @@ exports.unpostTransactions = async (req, res) => {
     });
   });
 
+  // remove the unposted values from the totals, otherwise they are counted twice when posted again
   transaction.addQuery('CALL zRecalculatePeriodTotals()');
+  transaction.addQuery('CALL zRecalculateCostCenterAggregates()');
 
   const permission = await role.isAllowed({
     actionId : identifiers.ACTIONS.CAN_UNPOST_TRANSACTIONS,
