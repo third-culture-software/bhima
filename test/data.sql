@@ -389,7 +389,10 @@ SET @fiscalYear2025 = 0;
 CALL CreateFiscalYear(1, @fiscalYear2024, @superUser, 'Fiscal Year 2025', 12, DATE('2025-01-01'), DATE('2025-12-31'), 'Notes for 2025', @fiscalYear2025);
 
 SET @fiscalYear2026 = 0;
-CALL CreateFiscalYear(1, @fiscalYear2025, @superUser, 'Fiscal Year 2026', 12, DATE('2026-01-01'), DATE('2026-12-31'), 'Notes for 2026', @fiscalYear2025);
+CALL CreateFiscalYear(1, @fiscalYear2025, @superUser, 'Fiscal Year 2026', 12, DATE('2026-01-01'), DATE('2026-12-31'), 'Notes for 2026', @fiscalYear2026);
+
+SET @fiscalYear2027 = 0;
+CALL CreateFiscalYear(1, @fiscalYear2026, @superUser, 'Fiscal Year 2027', 12, DATE('2027-01-01'), DATE('2027-12-31'), 'Notes for 2027', @fiscalYear2027);
 
 -- give test permission to all projects
 INSERT INTO `project_permission` VALUES (1, 1, 1),(2, 1, 2),(3, 2, 1),(4, 4, 1);
