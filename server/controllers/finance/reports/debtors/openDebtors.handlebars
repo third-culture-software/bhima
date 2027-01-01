@@ -30,7 +30,7 @@
               <td>{{debtor.display_name }}</td>
               {{#if ../details.showDetailedView}}<td>{{date debtor.latestInvoiceDate}}</td>{{/if}}
               {{#if ../details.showDetailedView}}<td>{{date debtor.latestCashDate}}</td>{{/if}}
-              <td class="text-right">{{currency (multiply debtor.balance ../rate) ../currencyId}}</td>
+              <td class="text-right">{{currency (multiply debtor.balance ../exchangeRate) ../currencyId}}</td>
             </tr>
           {{else}}
             {{> emptyTable columns=5}}
@@ -41,7 +41,7 @@
             <tr style="background-color: #ddd;">
               <th colspan="2">{{translate "TABLE.COLUMNS.TOTAL"}} {{aggregates.numDebtors}} {{translate "TABLE.AGGREGATES.RECORDS"}}</th>
               {{#if details.showDetailedView}}<th colspan="2"></th>{{/if}}
-              <th class="text-right">{{currency (multiply aggregates.balance rate) currencyId}}</th>
+              <th class="text-right">{{currency (multiply aggregates.balance exchangeRate) currencyId}}</th>
             </tr>
           </tfoot>
         {{/if}}
