@@ -32,7 +32,13 @@ async function search(req, res) {
 // the payment period, we should instead send back the payment period id, and use that
 // to query what the start and end dates should be.
 async function configuration(req, res) {
-  const params = req.query;
+  // the client sends the dates in UTC, so MySQL would use the day before the start and the end of the period.
+  const params = {
+    ...req.query,
+    dateFrom : new Date(req.query.dateFrom),
+    dateTo : new Date(req.query.dateTo),
+  };
+
   const payrollConfigurationId = req.params.id;
 
   const rows = await getConfigurationData(payrollConfigurationId, params);
