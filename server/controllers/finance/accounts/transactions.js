@@ -128,7 +128,8 @@ async function getAccountTransactions(options, openingBalance = 0) {
   const lastDate = (lastTransaction && lastTransaction.trans_date) || options.dateTo;
 
   const hasLastCumSum = lastTransaction?.cumsum !== undefined;
-  const lastCumSum = hasLastCumSum ? lastTransaction.cumsum : (totals.balance * totals.rate);
+  // without any transactions, the balance is still the opening balance
+  const lastCumSum = hasLastCumSum ? lastTransaction.cumsum : Number(openingBalance);
 
   // tells the report if it is safe to render the debit/credit sum.  It is only safe
   // if the currency_id is consistent throughout the entire span
