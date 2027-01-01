@@ -33,6 +33,8 @@
       "ORIGINAL": "Ce patient n'a pas de visites enregistrées",
       "RECENT": "Dernières Visites",
       "IN_PROGRESS": "En cours",
+      "CURRENTLY_ADMITTED": "Actuellement admis",
+      "DISCHARGED": "Sorti",
       "AMBULATORY": "Ambulatoire",
       "HOSPITALISATION": "Hospitalisé",
       "SEARCH_INFO": "L'entrée recherche le diagnostic après avoir tapé 3 caractères.",

@@ -33,6 +33,8 @@
       "ORIGINAL": "This patient has no logged visits.",
       "RECENT": "Recent Visits",
       "IN_PROGRESS": "In Progress",
+      "CURRENTLY_ADMITTED": "Currently admitted",
+      "DISCHARGED": "Discharged",
       "AMBULATORY": "Outpatient Visit",
       "HOSPITALISATION": "Hospitalisation",
       "SEARCH_INFO": "The input will search for diagnosis after 3 characters have been typed.",
