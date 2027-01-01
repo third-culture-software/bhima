@@ -1014,8 +1014,7 @@ CREATE PROCEDURE PostingSetupUtil(
 BEGIN
   SET current_fiscal_year_id = (
     SELECT id FROM fiscal_year AS fy
-    WHERE date BETWEEN fy.start_date
-      AND DATE(ADDDATE(fy.start_date, INTERVAL fy.number_of_months MONTH))
+    WHERE DATE(date) BETWEEN fy.start_date AND fy.end_date
       AND fy.enterprise_id = enterprise_id
   );
 
