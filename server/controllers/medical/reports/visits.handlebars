@@ -69,13 +69,13 @@
       <tbody>
         <!-- initial patient registration -->
         <tr>
-          <td>{{date patient.registration_date 'DD/MM/YYYY hh:mm'}}</td>
+          <td>{{date patient.registration_date 'DD/MM/YYYY HH:mm'}}</td>
           <td colspan="4">{{translate "FORM.LABELS.DATE_REGISTRATION"}}</td>
         </tr>
 
         {{#each visits as |visit|}}
           <tr>
-            <td>{{date visit.start_date 'DD/MM/YYYY hh:mm'}}</td>
+            <td>{{date visit.start_date 'DD/MM/YYYY HH:mm'}}</td>
             <td>
               {{#if visit.hospitalized}}
                 {{translate "PATIENT_RECORDS.VISITS.HOSPITALISATION"}}
@@ -88,7 +88,7 @@
               {{#equal visit.in_progress '1'}}
                 {{translate "PATIENT_RECORDS.VISITS.IN_PROGRESS"}}
               {{else}}
-                {{date visit.end_date 'DD/MM/YYYY hh:mm'}}
+                {{date visit.end_date 'DD/MM/YYYY HH:mm'}}
               {{/equal}}
             </td>
             <td>{{visit.display_name}}</td>
