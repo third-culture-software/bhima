@@ -32,7 +32,9 @@ describe('test/integration/stock/lots The stock lots API', () => {
     return agent.get('/stock/lots/depots/')
       .query(conditions)
       .then((res) => {
-        helpers.api.listed(res, 0);
+        // quinine is consumed too slowly (5 units in 6 months) to be used up before these lots expire
+        helpers.api.listed(res, 2);
+        expect(res.body.map(lot => lot.label)).to.have.members(['QUININE-B', 'QUININE-C']);
       })
       .catch(helpers.handler);
   });
