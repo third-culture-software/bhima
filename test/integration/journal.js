@@ -279,6 +279,56 @@ describe('test/integration/journal Journal Corrections API', () => {
     reference_uuid : null,
   }];
 
+  it('POST /journal/:uuid/correct leaves the transaction as it was if the correction fails', async () => {
+    const voucher = {
+      uuid : helpers.uuid(),
+      date : new Date('2022-07-15'),
+      currency_id : 2,
+      amount : 10,
+      description : 'A transaction to be corrected',
+      type_id : 1,
+      items : [
+        { account_id : 190, debit : 10, credit : 0 },
+        { account_id : 242, debit : 0, credit : 10 },
+      ],
+    };
+
+    let res = await agent.post('/vouchers').send({ voucher });
+    helpers.api.created(res);
+
+    const countReversals = async () => {
+      const { body } = await agent.get('/journal').query({ transaction_type_id : 10, includeNonPosted : 1 });
+      return body.length;
+    };
+
+    const numReversals = await countReversals();
+
+    // there is no fiscal year for the new date, so the correction is refused
+    const details = {
+      record_uuid : voucher.uuid,
+      user_id : 1,
+      project_id : 1,
+      currency_id : 2,
+      transaction_type_id : 1,
+      trans_date : '1990-01-15',
+      description : 'Wrong date',
+      correctionDescription : 'Corrected date',
+    };
+
+    res = await agent.post(`/journal/${voucher.uuid}/correct`)
+      .send({ transactionDetails : details, correction });
+    helpers.api.errored(res, 400, 'ERRORS.NO_FISCAL_YEAR');
+
+    // the original voucher is not reversed, and the reversal is not in the journal
+    res = await agent.get(`/vouchers/${voucher.uuid}`);
+    expect(res.body.reversed).to.equal(0);
+    expect(await countReversals()).to.equal(numReversals);
+
+    // leave the journal as it was
+    res = await agent.delete(`/transactions/${voucher.uuid}`);
+    expect(res).to.have.status(201);
+  });
+
   it(`POST /journal/${CORRECT_UUID}/correct should correct the transaction`, () => {
     return agent.post(`/journal/${CORRECT_UUID}/correct`)
       .send({ transactionDetails, correction })
