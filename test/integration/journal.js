@@ -227,6 +227,61 @@ describe('test/integration/journal Journal Corrections API', () => {
     description : 'Reversal for testing purposes.',
   };
 
+  it('POST /journal/:uuid/reverse keeps the currency and the values of the original transaction', async () => {
+    const FC = 1;
+
+    const addRate = async (date, rate) => {
+      const res = await agent.post('/exchange')
+        .send({ rate : { enterprise_id : 1, currency_id : FC, rate, date : new Date(date) } });
+      helpers.api.created(res);
+      return res.body.id;
+    };
+
+    const voucher = {
+      uuid : helpers.uuid(),
+      date : new Date('2022-07-15'),
+      currency_id : FC,
+      amount : 10000,
+      description : 'A transaction in Congolese francs',
+      type_id : 1,
+      items : [
+        { account_id : 187, debit : 10000, credit : 0 }, // 57110010 - Caisse Principale CDF
+        { account_id : 242, debit : 0, credit : 10000 }, // 70111010 - Vente Médicaments en comprimés
+      ],
+    };
+
+    const firstRateId = await addRate('2022-07-01', 1000);
+    let res = await agent.post('/vouchers').send({ voucher });
+    helpers.api.created(res);
+
+    // the exchange rate of this date is corrected before the transaction is reversed
+    const secondRateId = await addRate('2022-07-10', 2000);
+    res = await agent.post(`/journal/${voucher.uuid}/reverse`).send({ description : 'A mistake' });
+    helpers.api.created(res);
+
+    const reversal = res.body.voucher;
+    expect(reversal.currency_id).to.equal(FC);
+    expect(reversal.amount).to.equal(10000);
+
+    res = await agent.get(`/journal/${reversal.uuid}`);
+    expect(res.body).to.have.length(2);
+
+    const cash = res.body.find(row => row.account_id === 187);
+    expect(cash.currency_id).to.equal(FC);
+    expect(cash.credit).to.equal(10000);
+    expect(cash.credit_equiv).to.equal(10);
+
+    const income = res.body.find(row => row.account_id === 242);
+    expect(income.debit).to.equal(10000);
+    expect(income.debit_equiv).to.equal(10);
+
+    // leave the journal and the exchange rates as they were
+    await agent.delete(`/transactions/${reversal.uuid}`);
+    await agent.delete(`/transactions/${voucher.uuid}`);
+    await agent.delete(`/exchange/${firstRateId}`);
+    await agent.delete(`/exchange/${secondRateId}`);
+  });
+
   it(`POST /journal/${REVERSE_UUID}/reverse should reverse the transaction`, () => {
     return agent.post(`/journal/${REVERSE_UUID}/reverse`)
       .send(reversal)
