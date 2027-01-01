@@ -15,6 +15,7 @@ const mailer = require('../../../lib/mailer');
 const auth = require('../../auth');
 const dbReports = require('../../report.handlers');
 const { addDynamicDatesOptions } = require('./utils');
+const { addFiscalYearOptions } = require('./fiscal');
 
 const CURRENT_JOBS = new Map();
 
@@ -240,6 +241,7 @@ async function sendEmailReportDocument(record) {
     // dynamic dates in the report params if needed
     if (record.has_dynamic_dates) {
       options = addDynamicDatesOptions(record.cron_id, options);
+      options = await addFiscalYearOptions(options);
     }
 
     // add in default language if the language isn't specified.
