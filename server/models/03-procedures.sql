@@ -2727,6 +2727,22 @@ BEGIN
         ), 0) AS duration
     FROM running_totals;
 
+    -- The last record before the start date was written with a duration of 0, because nothing came after it
+    -- at that time.  Now it has a next record (or lost it, if movements were removed), so update its duration.
+    UPDATE stock_movement_status AS sms
+    JOIN (
+        SELECT
+            status.inventory_uuid,
+            MAX(IF(status.date < _start_date, status.date, NULL)) AS previous_date,
+            MIN(IF(status.date >= _start_date, status.date, NULL)) AS next_date
+        FROM stock_movement_status AS status
+        JOIN stage_inventory_for_amc AS staged ON status.inventory_uuid = staged.inventory_uuid
+        WHERE status.depot_uuid = _depot_uuid
+        GROUP BY status.inventory_uuid
+    ) AS junction ON sms.inventory_uuid = junction.inventory_uuid AND sms.date = junction.previous_date
+    SET sms.duration = IFNULL(DATEDIFF(junction.next_date, junction.previous_date), 0)
+    WHERE sms.depot_uuid = _depot_uuid;
+
     -- The temporary table is no longer needed after the data is inserted.
     DROP TEMPORARY TABLE IF EXISTS stage_inventory_for_amc;
 END$$
