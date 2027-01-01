@@ -14,7 +14,7 @@ const Exchange = require('../../finance/exchange');
 const util = require('../../../lib/util');
 const getConfig = require('./getConfig');
 const manageConfig = require('./manageConfig');
-const { calculateIPRTaxRate } = require('./calculation');
+const { calculateFinalIPR } = require('./calculation');
 
 const DECIMAL_PRECISION = 2;
 
@@ -266,15 +266,16 @@ function setConfig(
     if (iprScales.length) {
       // Annual accummulation of Base IPR
       const annualCumulation = baseIpr * 12;
-      let iprValue = calculateIPRTaxRate(annualCumulation, iprScales);
 
-      // decease the IPR rate by number of children.
-      if (nbChildren > 0) {
-        iprValue -= (iprValue * (nbChildren * 2)) / 100;
-      }
-
-      // Convert IPR value in selected currency
-      iprValue = util.roundDecimal(iprValue * (enterpriseExchangeRate / iprExchangeRate), DECIMAL_PRECISION);
+      // this is zero when the employee has no taxable income, for example during an unpaid leave.
+      const iprValue = calculateFinalIPR(
+        annualCumulation,
+        iprScales,
+        nbChildren,
+        enterpriseExchangeRate,
+        iprExchangeRate,
+        DECIMAL_PRECISION,
+      );
 
       if (taxesContributions.length) {
         // Set the IPR value on each taxable rubric that is marked "is_ipr"
