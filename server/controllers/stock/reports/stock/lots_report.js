@@ -53,12 +53,14 @@ async function stockLotsReport(req, res) {
 
   options.month_average_consumption = req.session.stock_settings.month_average_consumption;
   options.average_consumption_algo = req.session.stock_settings.average_consumption_algo;
+  options.min_delay = req.session.stock_settings.min_delay;
+  options.default_purchase_interval = req.session.stock_settings.default_purchase_interval;
 
   const purgeKeys = [
     'NO_CONSUMPTION', 'S_MONTH', 'S_RISK', 'S_RISK_QUANTITY',
     'at_risk_of_stock_out', 'cmms', 'color',
     'default_purchase_interval', 'delay', 'depot_uuid',
-    'enterprisePurchaseInterval', 'exhausted', 'expired',
+    'enterprisePurchaseInterval', 'exhausted', 'expired', 'funding_source_uuid',
     'inventory_uuid', 'lifetime_lot', 'min_delay',
     'min_months_security_stock', 'mvt_quantity', 'near_expiration',
     'purchase_interval', 'tag_name', 'tracking_consumption', 'wac'

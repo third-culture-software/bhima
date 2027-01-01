@@ -493,6 +493,7 @@ async function getLotsDepotWithAssignment(depotUuid, params, finalClause) {
     resultFromProcess,
     params.month_average_consumption,
     params.average_consumption_algo,
+    params.default_purchase_interval,
   );
 
   // add lot indicators to the inventory list.
@@ -620,7 +621,9 @@ async function getLotsDepot(depotUuid, params, finalClause) {
       LB.date AS entry_date, DATEDIFF(l.expiration_date, CURRENT_DATE()) AS lifetime,
       l.serial_number, l.reference_number, l.package_size,
       CONCAT('LT', LEFT(HEX(l.uuid), 8)) AS barcode,
-      BUID(LB.depot_uuid) AS depot_uuid, d.text AS depot_text, 
+      BUID(LB.depot_uuid) AS depot_uuid, d.text AS depot_text,
+      d.min_months_security_stock, d.default_purchase_interval,
+      fs.label AS funding_source_label, fs.code AS funding_source_code, BUID(fs.uuid) AS funding_source_uuid,
 
       BUID(i.uuid) AS inventory_uuid, i.code, i.text,
       i.is_asset, i.manufacturer_brand, i.manufacturer_model,
@@ -630,6 +633,7 @@ async function getLotsDepot(depotUuid, params, finalClause) {
       t.name AS tag_name, t.color, sv.wac
     FROM LotBalances LB
       JOIN lot l ON l.uuid = LB.lot_uuid
+      LEFT JOIN funding_source fs ON fs.uuid = l.funding_source_uuid
       JOIN depot d ON d.uuid = LB.depot_uuid
       JOIN inventory i ON i.uuid = l.inventory_uuid
       JOIN inventory_unit iu ON iu.id = i.unit_id
@@ -673,6 +677,7 @@ async function getLotsDepot(depotUuid, params, finalClause) {
     resultFromProcess,
     params.month_average_consumption,
     params.average_consumption_algo,
+    params.default_purchase_interval,
   );
 
   debug(`Computing lot indicators.`)
