@@ -75,6 +75,9 @@ async function report(req, res) {
   /**
    * credit to :
    * https://www.shayanderson.com/mysql/generating-a-series-of-dates-in-mysql.htm
+   *
+   * NOTE: each subquery multiplies the number of days by 4.  The six of them give 4096 days,
+   * which is the longest period of the report (about 11 years).
    */
   const dateRange = `
       SELECT DATE(cal.date) date
@@ -87,6 +90,8 @@ async function report(req, res) {
                   (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) xc2,
                   (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) xc3,
                   (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) xc4,
+                  (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) xc5,
+                  (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) xc6,
                   (SELECT @xi:=-1) xc0
             ) xxc1
       ) cal
