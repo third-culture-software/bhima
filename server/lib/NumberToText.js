@@ -38,7 +38,7 @@ function get(object, path, defaultValue = undefined) {
  */
 function convert(input, lang, currencyName) {
   // Round to at most 2 decimal places
-  const number = Math.round(input, 2);
+  const number = util.roundDecimal(input, 2);
 
   const languageKey = String(lang).toLowerCase() === 'fr' ? 'fr' : 'en';
   const dictionary = util.loadDictionary(languageKey);
@@ -174,9 +174,12 @@ function convert(input, lang, currencyName) {
   const numberPart =numberString.split('.');
   let numberText = numToWords(numberPart[0]);
 
-  numberText = numberPart[1]
-    ? `${numberText} ${get(dictionary, 'NUMBERS.POINT')} ${numToWords(numberPart[1])}`
-    : numberText;
+  if (numberPart[1]) {
+    // read the zero in front of the cents, otherwise 10.05 and 10.5 would have the same text
+    const leadingZero = numberPart[1].startsWith('0') ? `${get(dictionary, 'NUMBERS.ZERO')} ` : '';
+    const decimalText = `${leadingZero}${numToWords(numberPart[1])}`;
+    numberText = `${numberText} ${get(dictionary, 'NUMBERS.POINT')} ${decimalText}`;
+  }
 
   return `${numberText} ${currencyName}`;
 }
