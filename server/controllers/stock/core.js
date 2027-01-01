@@ -96,6 +96,7 @@ function getLotFilters(parameters, tableAlias = 'm') {
     'purchase_uuid',
     'tag_uuid',
     'tags',
+    'inventory_tags',
     'stock_requisition_uuid',
     'funding_source_uuid',
     'purchase_analyse_uuid',
@@ -157,8 +158,19 @@ function getLotFilters(parameters, tableAlias = 'm') {
     [0, 0],
   );
 
-  // lot tags
-  filters.custom('tags', 't.uuid IN (?)', [params.tags]);
+  // NOTE: lots and inventories can have several tags.  Joining the tags repeats the stock movements
+  // for each tag and multiplies the quantities, so the filters use subqueries.
+  filters.custom(
+    'tags',
+    'l.uuid IN (SELECT lot_tag.lot_uuid FROM lot_tag WHERE lot_tag.tag_uuid IN (?))',
+    [params.tags],
+  );
+
+  filters.custom(
+    'inventory_tags',
+    'i.uuid IN (SELECT inventory_tag.inventory_uuid FROM inventory_tag WHERE inventory_tag.tag_uuid IN (?))',
+    [params.inventory_tags],
+  );
 
   // NOTE(@jniles)
   // is_expired is based off the server time, not off the client time.
@@ -347,9 +359,6 @@ async function getAssets(params) {
       JOIN depot d ON d.uuid = m.depot_uuid
       LEFT JOIN uuid_map dm ON dm.uuid = m.document_uuid
 
-      LEFT JOIN lot_tag lt ON lt.lot_uuid = l.uuid
-      LEFT JOIN tags t ON t.uuid = lt.tag_uuid
-
       LEFT JOIN stock_assign sa ON sa.lot_uuid = l.uuid AND sa.is_active = 1
       LEFT JOIN entity e ON e.uuid = sa.entity_uuid
 
@@ -446,7 +455,7 @@ async function getLotsDepotWithAssignment(depotUuid, params, finalClause) {
       m.date AS entry_date, i.purchase_interval, i.delay, i.is_count_per_container,
       IF(ISNULL(iu.token), iu.text, CONCAT("INVENTORY.UNITS.",iu.token,".TEXT")) AS unit_type,
       ig.name AS group_name, ig.tracking_expiration, ig.tracking_consumption,
-      dm.short_name AS documentReference, t.name AS tag_name, t.color, sv.wac,
+      dm.short_name AS documentReference, sv.wac,
       fs.label AS funding_source_label, fs.code AS funding_source_code,
       BUID(fs.uuid) AS funding_source_uuid,
       CONCAT('LT', LEFT(HEX(l.uuid), 8)) AS barcode
@@ -459,8 +468,6 @@ async function getLotsDepotWithAssignment(depotUuid, params, finalClause) {
       JOIN depot d ON d.uuid = m.depot_uuid
       JOIN stock_value sv ON sv.inventory_uuid = i.uuid
       LEFT JOIN uuid_map dm ON dm.uuid = m.document_uuid
-      LEFT JOIN lot_tag lt ON lt.lot_uuid = l.uuid
-      LEFT JOIN tags t ON t.uuid = lt.tag_uuid
       LEFT JOIN funding_source fs ON fs.uuid = l.funding_source_uuid
       ${assignmentJoin}
   `;
@@ -626,17 +633,14 @@ async function getLotsDepot(depotUuid, params, finalClause) {
       i.is_asset, i.manufacturer_brand, i.manufacturer_model,
       i.purchase_interval, i.delay, i.is_count_per_container, i.locked, i.hidden,
       IF(ISNULL(iu.token), iu.text, CONCAT("INVENTORY.UNITS.",iu.token,".TEXT")) AS unit_type,
-      ig.name AS group_name, ig.tracking_expiration, ig.tracking_consumption,
-      t.name AS tag_name, t.color, sv.wac
+      ig.name AS group_name, ig.tracking_expiration, ig.tracking_consumption, sv.wac
     FROM LotBalances LB
       JOIN lot l ON l.uuid = LB.lot_uuid
       JOIN depot d ON d.uuid = LB.depot_uuid
       JOIN inventory i ON i.uuid = l.inventory_uuid
       JOIN inventory_unit iu ON iu.id = i.unit_id
       JOIN inventory_group ig ON ig.uuid = i.group_uuid
-      JOIN stock_value sv ON sv.inventory_uuid = i.uuid
-      LEFT JOIN lot_tag lt ON lt.lot_uuid = l.uuid
-      LEFT JOIN tags t ON t.uuid = lt.tag_uuid `;
+      JOIN stock_value sv ON sv.inventory_uuid = i.uuid `;
 
 
   const filters = getLotFilters(params, 'LB');
@@ -1208,8 +1212,7 @@ async function getInventoryQuantityAndConsumption(params) {
       IF(ISNULL(iu.token), iu.text, CONCAT("INVENTORY.UNITS.",iu.token,".TEXT")) AS unit_type,
       ig.tracking_consumption, ig.tracking_expiration,
       BUID(ig.uuid) AS group_uuid, ig.name AS group_name,
-      dm.short_name AS documentReference, d.enterprise_id,
-      t.name AS tag_name, t.color AS tag_color, sv.wac, i.hidden, i.locked
+      dm.short_name AS documentReference, d.enterprise_id, sv.wac, i.hidden, i.locked
     FROM stock_movement m
       JOIN lot l ON l.uuid = m.lot_uuid
       JOIN inventory i ON i.uuid = l.inventory_uuid
@@ -1217,8 +1220,6 @@ async function getInventoryQuantityAndConsumption(params) {
       JOIN inventory_group ig ON ig.uuid = i.group_uuid
       JOIN depot d ON d.uuid = m.depot_uuid
       LEFT JOIN uuid_map dm ON dm.uuid = m.document_uuid
-      LEFT JOIN inventory_tag it ON it.inventory_uuid = i.uuid
-      LEFT JOIN tags t ON t.uuid = it.tag_uuid
       JOIN stock_value sv ON sv.inventory_uuid = i.uuid
   `;
 
@@ -1232,7 +1233,13 @@ async function getInventoryQuantityAndConsumption(params) {
     Object.assign(params, { stock_out: 1 });
   }
 
-  let filteredRows = await getLots(sql, params, clause);
+  // the tags are those of the inventory here, not those of the lots
+  const { tags, ...inventoryParams } = params;
+  if (tags) {
+    inventoryParams.inventory_tags = tags;
+  }
+
+  let filteredRows = await getLots(sql, inventoryParams, clause);
 
   let filteredRowsPaged = params.paging ? filteredRows.rows : filteredRows;
 
