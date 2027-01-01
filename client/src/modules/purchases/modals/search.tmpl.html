@@ -66,10 +66,10 @@
           <!-- responsible -->
           <bh-entity-select
             label = "PURCHASES.INFO.RESPONSIBLE"
-            entity-uuid="PurchaseCtrl.order.details.responsible"
+            entity-uuid="$ctrl.searchQueries.responsible"
             on-select-callback="$ctrl.onSelectBeneficiary(entity)"
             required="false">
-            <bh-clear on-clear="PurchaseCtrl.clear('responsible')"></bh-clear>
+            <bh-clear on-clear="$ctrl.clear('responsible')"></bh-clear>
           </bh-entity-select>
 
           <!-- user -->

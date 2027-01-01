@@ -26,7 +26,7 @@ function SearchShipmentModalController(
   const changes = new Store({ identifier : 'key' });
   const searchQueryOptions = [
     'origin_depot_uuid', 'destination_depot_uuid',
-    'status', 'reference',
+    'status', 'reference', 'project_id',
   ];
   const displayValues = {};
   const shipmentFilter = new ShipmentFilter();

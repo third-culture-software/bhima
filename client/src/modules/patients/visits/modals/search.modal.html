@@ -151,20 +151,22 @@
           </div>
 
           <!-- service -->
-          <bh-service-select on-select-callback="$ctrl.onSelectService(service)">
+          <bh-service-select
+            service-uuid="$ctrl.searchQueries.service_uuid"
+            on-select-callback="$ctrl.onSelectService(service)">
             <bh-clear on-clear="$ctrl.clear('service_uuid')"></bh-clear>
           </bh-service-select>
 
           <!-- select the ward -->
           <bh-ward-select
-            uuid="$ctrl.ward_uuid"
+            uuid="$ctrl.searchQueries.ward_uuid"
             on-select-callback="$ctrl.onSelectWard(ward)">
             <bh-clear on-clear="$ctrl.clear('ward_uuid')"></bh-clear>
           </bh-ward-select>
 
           <!-- select the room -->
           <bh-room-select
-            uuid="$ctrl.bed.room_uuid"
+            uuid="$ctrl.searchQueries.room_uuid"
             ward-uuid="$ctrl.searchQueries.ward_uuid"
             on-select-callback="$ctrl.onSelectRoom(room)">
             <bh-clear on-clear="$ctrl.clear('room_uuid')"></bh-clear>
@@ -172,7 +174,7 @@
 
           <!-- select the bed -->
           <bh-bed-select
-            id="$ctrl.bed.id"
+            id="$ctrl.searchQueries.bed_id"
             room-uuid="$ctrl.searchQueries.room_uuid"
             on-select-callback="$ctrl.onSelectBed(bed)">
             <bh-clear on-clear="$ctrl.clear('bed_id')"></bh-clear>
