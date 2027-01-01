@@ -53,6 +53,13 @@ function AdmissionRegistryController(
     </div>
   `;
 
+  // show the exact number of days: a humanized duration hides the length of the stay
+  const durationTemplate = `
+    <div class="ui-grid-cell-contents">
+      {{ row.entity.duration }} <span translate>PATIENT_REGISTRY.DAYS</span>
+    </div>
+  `;
+
   const columnDefs = [{
     field : 'service_name',
     displayName : 'FORM.LABELS.SERVICE',
@@ -110,7 +117,7 @@ function AdmissionRegistryController(
     displayName : 'PATIENT_RECORDS.VISITS.DURATION',
     headerCellFilter : 'translate',
     type : 'number',
-    cellFilter : 'amDurationFormat:"day"',
+    cellTemplate : durationTemplate,
   }, {
     field : 'hospitalized',
     displayName : 'PATIENT_RECORDS.VISITS.ADMISSION_TYPE',
