@@ -931,15 +931,25 @@ function listLostStock(params) {
       i.code AS inventory_code, i.text AS inventory_name,
       l.label AS lotLabel, l.expiration_date AS expirationDate, l.package_size,
       dest.unit_cost, (dest.quantity * dest.unit_cost) AS total_cost
-    FROM stock_movement dest
+    FROM (
+      -- a transfer can be received in several parts, so compare the sum of all the parts with the quantity sent
+      SELECT
+        ANY_VALUE(m.uuid) AS uuid, m.document_uuid, m.lot_uuid, m.depot_uuid, m.entity_uuid,
+        MAX(m.date) AS date, MAX(m.period_id) AS period_id, ANY_VALUE(m.description) AS description,
+        SUM(m.quantity) AS quantity, MAX(m.unit_cost) AS unit_cost
+      FROM stock_movement m
+      WHERE m.is_exit = 0 AND m.flux_id = ${flux.FROM_OTHER_DEPOT}
+      GROUP BY m.document_uuid, m.lot_uuid, m.depot_uuid, m.entity_uuid
+    ) dest
     JOIN depot dd ON dd.uuid = dest.depot_uuid
     JOIN depot od ON od.uuid = dest.entity_uuid
     JOIN lot l ON l.uuid = dest.lot_uuid
     JOIN inventory i ON i.uuid = l.inventory_uuid
     JOIN (
-      SELECT m.document_uuid, m.lot_uuid, m.quantity, m.unit_cost
+      SELECT m.document_uuid, m.lot_uuid, SUM(m.quantity) AS quantity
       FROM stock_movement m
       WHERE m.is_exit = 1 AND m.flux_id = ${flux.TO_OTHER_DEPOT}
+      GROUP BY m.document_uuid, m.lot_uuid
     ) ex ON ex.document_uuid = dest.document_uuid AND ex.lot_uuid = dest.lot_uuid
   `;
 
@@ -955,8 +965,8 @@ function listLostStock(params) {
 
   filters.custom(
     'enable_quantity_check',
-    'dest.flux_id = (?) AND IFNULL((ex.quantity - dest.quantity), 0) <> 0',
-    flux.FROM_OTHER_DEPOT,
+    '(ex.quantity - dest.quantity) <> ?',
+    [0],
   );
   filters.dateFrom('dateFrom', 'date');
   filters.dateTo('dateTo', 'date');
