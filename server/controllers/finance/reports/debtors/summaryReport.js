@@ -26,7 +26,8 @@ const DEFAULT_OPTIONS = {
  */
 async function summaryReport(req, res) {
   const qs = { ...req.query, ...DEFAULT_OPTIONS };
-  const { dateFrom, dateTo } = req.query;
+  const dateFrom = new Date(req.query.dateFrom);
+  const dateTo = new Date(req.query.dateTo);
   const groupUuid = req.query.group_uuid;
   const metadata = structuredClone(req.session);
 
@@ -37,7 +38,7 @@ async function summaryReport(req, res) {
   const inventoryGroupIndexMap = {};
 
   const invoiceSql = `
-      SELECT BUID(i.uuid) AS invoice_uuid, i.date, dm.short_name AS invRef, ent.text AS debtorRef,
+      SELECT BUID(i.uuid) AS invoice_uuid, i.date, dm.short_name AS invRef, ent.short_name AS debtorRef,
         d.text, SUM(it.transaction_price) AS amount, i.cost as total, BUID(i.debtor_uuid) AS debtor_uuid,
         invg.name as inventoryGroupName, BUID(invg.uuid) as inventoryGroupUuid, inv.text as inventoryName,
         BUID(i.service_uuid) AS service_uuid, s.name as serviceName
@@ -50,7 +51,7 @@ async function summaryReport(req, res) {
       JOIN uuid_map ent ON ent.uuid = d.uuid
       JOIN uuid_map dm ON dm.uuid = i.uuid
       JOIN service s ON s.uuid  =  i.service_uuid
-      WHERE dg.uuid = ? AND (i.date BETWEEN ? AND ?) AND i.reversed = 0
+      WHERE dg.uuid = ? AND (DATE(i.date) BETWEEN DATE(?) AND DATE(?)) AND i.reversed = 0
       GROUP BY invg.uuid, i.uuid
       ORDER BY i.date
     `;
