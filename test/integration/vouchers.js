@@ -319,6 +319,41 @@ describe('test/integration/vouchers The vouchers HTTP endpoint', () => {
       .catch(helpers.handler);
   });
 
+  it('DELETE /transactions/:uuid deletes the reversal of a voucher and restores the original voucher', async () => {
+    const original = {
+      uuid : helpers.uuid(),
+      date : new Date('2022-06-15'),
+      currency_id : 2,
+      amount : 10,
+      description : 'A voucher reversed by mistake',
+      type_id : 1,
+      items : [
+        { account_id : 190, debit : 10, credit : 0 },
+        { account_id : 187, debit : 0, credit : 10 },
+      ],
+    };
+
+    let res = await agent.post('/vouchers').send({ voucher : original });
+    helpers.api.created(res);
+
+    res = await agent.post(`/journal/${original.uuid}/reverse`).send({ description : 'A mistake' });
+    helpers.api.created(res);
+    const reversalUuid = res.body.uuid;
+
+    res = await agent.get(`/vouchers/${original.uuid}`);
+    expect(res.body.reversed).to.equal(1);
+
+    res = await agent.delete(`/transactions/${reversalUuid}`);
+    expect(res).to.have.status(201);
+
+    res = await agent.get(`/vouchers/${original.uuid}`);
+    expect(res.body.reversed).to.equal(0);
+
+    // leave the vouchers as they were
+    res = await agent.delete(`/transactions/${original.uuid}`);
+    expect(res).to.have.status(201);
+  });
+
   it('POST /vouchers create a voucher record For Paiement Salary', () => {
     return agent.post('/vouchers')
       .send({ voucher : voucherPaymentSalary })
