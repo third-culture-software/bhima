@@ -96,6 +96,14 @@ router.post('/', async (req, res) => {
   const replacePatientInPatientAssignment = `
     UPDATE patient_assignment SET patient_uuid = ? WHERE patient_uuid IN (?);
   `;
+  // patients of the same group would be assigned twice to it after the merge
+  const removeDuplicatePatientAssignment = `
+    DELETE duplicate FROM patient_assignment AS duplicate
+      JOIN patient_assignment AS original ON original.patient_uuid = duplicate.patient_uuid
+        AND original.patient_group_uuid = duplicate.patient_group_uuid
+        AND original.uuid < duplicate.uuid
+    WHERE duplicate.patient_uuid = ?;
+  `;
   const replacePatientInPatientDocument = `
     UPDATE patient_document SET patient_uuid = ? WHERE patient_uuid IN (?);
   `;
@@ -148,6 +156,7 @@ router.post('/', async (req, res) => {
     .addQuery(replacePatientInEmployee, [selectedPatientUuid, [otherPatientUuids]])
     .addQuery(replacePatientInMedicalSheet, [selectedPatientUuid, [otherPatientUuids]])
     .addQuery(replacePatientInPatientAssignment, [selectedPatientUuid, [otherPatientUuids]])
+    .addQuery(removeDuplicatePatientAssignment, [selectedPatientUuid])
     .addQuery(replacePatientInPatientDocument, [selectedPatientUuid, [otherPatientUuids]])
     .addQuery(replacePatientInPatientHospitalization, [selectedPatientUuid, [otherPatientUuids]])
     .addQuery(replacePatientInPatientVisit, [selectedPatientUuid, [otherPatientUuids]])
