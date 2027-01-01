@@ -460,12 +460,15 @@ async function discharge(req, res) {
   const sql = `
     UPDATE patient_visit SET ? WHERE uuid = ?;
   `;
+  // only free the patient's current bed.  Beds the patient was transferred out of
+  // were freed by the transfer and may be occupied by someone else by now.
   const sqlSetFreeBed = `
-    UPDATE bed b
-    JOIN patient_hospitalization ph ON ph.bed_id = b.id
-    JOIN patient_visit pv ON pv.uuid = ph.patient_visit_uuid
-    SET b.is_occupied = 0
-    WHERE pv.uuid = ?;
+    UPDATE bed SET is_occupied = 0
+    WHERE id = (
+      SELECT ph.bed_id FROM patient_hospitalization ph
+      WHERE ph.patient_visit_uuid = ?
+      ORDER BY ph.created_at DESC LIMIT 1
+    );
   `;
   const transaction = db.transaction()
     .addQuery(sql, [data, db.bid(visitUuid)])

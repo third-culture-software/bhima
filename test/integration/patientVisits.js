@@ -302,4 +302,54 @@ describe('test/integration/patientVisits Patient Visits (/patients/:uuid/visits)
       })
       .catch(helpers.api.handler);
   });
+
+  it('POST /patients/:uuid/visits/discharge only frees the current bed of a transferred patient', async () => {
+    const roomUuid = pregnantVisitOptions.bed.room_uuid;
+    const admissionOptions = {
+      hospitalized : 1,
+      service : { uuid : services.test },
+      bed : { room_uuid : roomUuid },
+    };
+
+    const isOccupied = async id => (await agent.get(`/beds/${id}`)).body.is_occupied;
+    const occupiedBeds = async () => {
+      const res = await agent.get('/beds').query({ room_uuid : roomUuid, is_occupied : 1 });
+      return res.body.map(bed => bed.id);
+    };
+
+    const initialBeds = await occupiedBeds();
+
+    // admit the first patient
+    let res = await agent.post(`/patients/${patientUuid}/visits/admission`).send(admissionOptions);
+    helpers.api.created(res);
+    const firstVisitUuid = res.body.uuid;
+    const [firstBed] = (await occupiedBeds()).filter(id => !initialBeds.includes(id));
+
+    // the current bed is the latest one, and created_at has a precision of one second
+    await new Promise(resolve => { setTimeout(resolve, 1100); });
+
+    // move the first patient to another bed
+    res = await agent.post(`/patients/${patientUuid}/visits/${firstVisitUuid}/transfer`)
+      .send({ room_uuid : roomUuid });
+    helpers.api.created(res);
+    const [secondBed] = (await occupiedBeds()).filter(id => !initialBeds.includes(id));
+    expect(secondBed).to.not.equal(firstBed);
+
+    // admit another patient in the bed that became free
+    res = await agent.post(`/patients/${pregnantUuid}/visits/admission`)
+      .send({ ...admissionOptions, bed : { id : firstBed, room_uuid : roomUuid } });
+    helpers.api.created(res);
+    const secondVisitUuid = res.body.uuid;
+    expect(await isOccupied(firstBed)).to.equal(1);
+
+    // discharge the first patient: the other patient keeps their bed
+    res = await agent.post(`/patients/${patientUuid}/visits/discharge`).send({ uuid : firstVisitUuid });
+    helpers.api.created(res);
+    expect(await isOccupied(firstBed)).to.equal(1);
+    expect(await isOccupied(secondBed)).to.equal(0);
+
+    res = await agent.post(`/patients/${pregnantUuid}/visits/discharge`).send({ uuid : secondVisitUuid });
+    helpers.api.created(res);
+    expect(await isOccupied(firstBed)).to.equal(0);
+  });
 });
