@@ -1,5 +1,5 @@
----
 version: 1.0.0
+url: "https://docs.bhi.ma"
 theme: jekyll-theme-minimal
 repository: "Third-Culture-Software/bhima"
 title: "Basic Hospital Information Management Application"
@@ -10,11 +10,7 @@ markdown: kramdown
 sass:
   style: compressed
 exclude:
-  - .gitignore
-  - .sass-cache
   - CNAME
-  - Gemfile
-  - Gemfile.lock
-plugins:
-  - "jekyll-github-metadata"
-github: [metadata]
+defaults:
+  - scope: { path: "fr" }
+    values: { lang: "fr" }

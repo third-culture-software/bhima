@@ -52,3 +52,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: bundler
+    directory: /docs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

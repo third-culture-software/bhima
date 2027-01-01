@@ -3,10 +3,10 @@ name: Deploy Jekyll to GitHub Pages
 on:
   push:
     branches: [master]
-    paths: ["docs/**", ".github/workflows/jekyll-gh-pages.yml"] 
+    paths: ["docs/**", ".github/workflows/jekyll-gh-pages.yml"]
   pull_request:
     branches: [master]
-    paths: ["docs/**", ".github/workflows/jekyll-gh-pages.yml"] 
+    paths: ["docs/**", ".github/workflows/jekyll-gh-pages.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -27,13 +27,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: docs
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
-        with:
-          source: ./docs
-          destination: ./_site
+        working-directory: docs
+        run: bundle exec jekyll build -d ../_site --baseurl "$BASE_PATH"
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          JEKYLL_ENV: production
+          JEKYLL_GITHUB_TOKEN: ${{ github.token }}
       - name: Upload artifact
         if: github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
@@ -53,4 +62,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
