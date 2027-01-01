@@ -21,7 +21,8 @@ const DEFAULT_OPTIONS = { filename : 'REPORT.CLIENT_SUPPORT.TITLE' };
  */
 async function report(req, res) {
   const qs = { ...req.query, ...DEFAULT_OPTIONS };
-  const { dateFrom, dateTo } = req.query;
+  const dateFrom = new Date(req.query.dateFrom);
+  const dateTo = new Date(req.query.dateTo);
   const showEmployeeSupport = parseInt(req.query.shouldShowEmployeeSupport, 10);
   const showOtherSupport = parseInt(req.query.shouldShowOtherSupport, 10);
   const showDetails = parseInt(req.query.shouldShowDetails, 10);
@@ -53,7 +54,7 @@ async function report(req, res) {
         JOIN employee e ON e.creditor_uuid = c.uuid
         JOIN patient p ON p.uuid = e.patient_uuid
         JOIN uuid_map em ON em.uuid = e.creditor_uuid
-        WHERE (gl.trans_date BETWEEN ? AND ?) AND gl.transaction_type_id = ${SUPPORT_TRANSACTION_TYPE}
+        WHERE (DATE(gl.trans_date) BETWEEN DATE(?) AND DATE(?)) AND gl.transaction_type_id = ${SUPPORT_TRANSACTION_TYPE}
       ) z ON z.record_uuid = i.record_uuid
     `;
 
@@ -70,7 +71,7 @@ async function report(req, res) {
         SELECT gl.record_uuid, a.label, (gl.debit_equiv - gl.credit_equiv) AS balance, gl.entity_uuid
         FROM general_ledger gl
         JOIN account a ON a.id = gl.account_id
-        WHERE (gl.trans_date BETWEEN ? AND ?)
+        WHERE (DATE(gl.trans_date) BETWEEN DATE(?) AND DATE(?))
           AND gl.transaction_type_id = ${SUPPORT_TRANSACTION_TYPE} AND gl.entity_uuid IS NULL
       ) z ON z.record_uuid = i.record_uuid
     `;
