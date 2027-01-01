@@ -32,10 +32,18 @@ function RoomAssignController() {
 
   $ctrl.onSelectWard = ward => {
     $ctrl.ward_uuid = ward.uuid;
+
+    // the selected room and bed belong to the previous ward
+    $ctrl.bed.room_uuid = undefined;
+    $ctrl.bed.id = undefined;
+    $ctrl.onSelectCallback({ bed : $ctrl.bed });
   };
 
   $ctrl.onSelectRoom = room => {
     $ctrl.bed.room_uuid = room.uuid;
+
+    // the selected bed belongs to the previous room
+    $ctrl.bed.id = undefined;
     $ctrl.onSelectCallback({ bed : $ctrl.bed });
   };
 
