@@ -3,6 +3,7 @@ angular.module('bhima.controllers')
 
 CreditorGroupController.$inject = [
   '$state', 'CreditorGroupService', 'NotifyService', 'ModalService',
+  'GridColumnService', 'GridStateService', 'uiGridConstants',
 ];
 
 /**
@@ -14,7 +15,7 @@ CreditorGroupController.$inject = [
  * @param Modal
  * @module admin/creditor-groups
  */
-function CreditorGroupController($state, CreditorGroup, Notify, Modal) {
+function CreditorGroupController($state, CreditorGroup, Notify, Modal, Columns, GridState, uiGridConstants) {
   const vm = this;
   const { uuid } = $state.params;
 
@@ -23,6 +24,17 @@ function CreditorGroupController($state, CreditorGroup, Notify, Modal) {
   vm.reload = { reload : true };
   vm.state = $state;
   vm.setOrder = setOrder;
+
+  const cacheKey = 'CreditorGroupGrid';
+
+  vm.loading = true;
+  vm.research = research;
+  vm.clearGridState = clearGridState;
+  vm.onRemoveFilter = onRemoveFilter;
+  vm.toggleInlineFilter = toggleInlineFilter;
+
+  vm.gridOptions = {};
+  vm.gridApi = {};
 
   // page state
   vm.isDefaultState = ($state.current.name === 'creditorGroups');
@@ -57,12 +69,6 @@ function CreditorGroupController($state, CreditorGroup, Notify, Modal) {
     vm.bundle.account_id = account.id;
   }
 
-  // load creditor groups
-  CreditorGroup.read(null, { detailed : 1 })
-    .then((list) => {
-      vm.creditorGroupList = list;
-    })
-    .catch(Notify.handleError);
 
   /**
    * @function loadListState
@@ -152,4 +158,197 @@ function CreditorGroupController($state, CreditorGroup, Notify, Modal) {
   function setOrder(attribute) {
     vm.sort = attribute;
   }
+
+
+  // grid default options
+  const columnDefs = [{
+    field : 'name',
+    displayName : 'FORM.LABELS.GROUP',
+    aggregationType      : uiGridConstants.aggregationTypes.count,
+    aggregationHideLabel : true,
+    headerCellFilter : 'translate',
+    cellTemplate : '/modules/templates/grid/creditor_group.cell.html',
+    width : 300,
+  }, {
+    field : 'number',
+    displayName : 'FORM.LABELS.ACCOUNT_NUMBER',
+    headerCellFilter : 'translate',
+  }, {
+    field : 'total_creditors',
+    displayName : 'DEBTOR_GROUP.DEBTOR.SUBSCRIBED',
+    headerCellFilter : 'translate',
+    cellTemplate : '/modules/templates/grid/totalCreditors.cell.html',
+  }, {
+    field : 'action',
+    displayName : '',
+    cellTemplate : '/modules/creditors/groups/templates/action.cell.html',
+    enableFiltering : false,
+    enableSorting : false,
+    enableColumnMenu : false,
+  },
+  ];
+
+  vm.gridOptions = {
+    appScopeProvider : vm,
+    enableFiltering : vm.filterEnabled,
+    enableColumnMenus : false,
+    showColumnFooter : true,
+    fastWatch : true,
+    flatEntityAccess : true,
+    columnDefs,
+    onRegisterApi,
+  };
+
+  // configurations
+  const gridColumns = new Columns(vm.gridOptions, cacheKey);
+  const state = new GridState(vm.gridOptions, cacheKey);
+
+  // expose methods and object
+  vm.saveGridState = state.saveGridState;
+  vm.openColumnConfigModal = openColumnConfigModal;
+
+  // API register function
+  /**
+   *
+   * @param gridApi
+   */
+  function onRegisterApi(gridApi) {
+    vm.gridApi = gridApi;
+  }
+
+  /**
+   *
+   */
+  function startup() {
+    // if parameters are passed through the $state object, use them.
+    if ($state.params.filters && $state.params.filters.length) {
+      CreditorGroup.filters.replaceFiltersFromState($state.params.filters);
+    }
+
+    load(CreditorGroup.filters.formatHTTP(true));
+    vm.latestViewFilters = CreditorGroup.filters.formatView();
+
+    // load the cached inline filter state
+    vm.gridOptions.enableFiltering = vm.filterEnabled;
+  }
+
+
+  /**
+   *
+   * @param rows
+   */
+  function handleCreditorGroupResult(rows) {
+    vm.gridOptions.data = rows;
+  }
+
+
+  /**
+   *
+   * @param params
+   */
+  function load(params) {
+    vm.loading = true;
+    vm.hasError = false;
+
+    const queryParams = angular.extend({}, params, {
+      detailed : 1,
+    });
+
+    return CreditorGroup.read(null, queryParams)
+      .then((rows) => {
+        vm.gridOptions.data = rows;
+      })
+      .catch((error) => {
+        vm.exception = error;
+        Notify.handleError(error);
+      })
+      .finally(() => {
+        vm.loading = false;
+      });
+  }
+
+  // research and filter data in Creditor Groups List
+  /**
+   *
+   */
+  function research() {
+    const filtersSnapshot = CreditorGroup.filters.formatHTTP();
+
+    return CreditorGroup.openSearchModal(filtersSnapshot)
+      .then(handleSearchResult);
+  }
+
+  /**
+   *
+   * @param changes
+   */
+  function handleSearchResult(changes) {
+    if (!changes) { return 0; }
+
+    CreditorGroup.filters.replaceFilters(changes);
+    CreditorGroup.cacheFilters();
+    vm.latestViewFilters = CreditorGroup.filters.formatView();
+    return load(CreditorGroup.filters.formatHTTP());
+  }
+
+  // remove a filter with from the filter object, save the filters and reload
+  /**
+   *
+   * @param key
+   */
+  function onRemoveFilter(key) {
+    CreditorGroup.removeFilter(key);
+    CreditorGroup.cacheFilters();
+    vm.latestViewFilters = CreditorGroup.filters.formatView();
+    return load(CreditorGroup.filters.formatHTTP(true));
+  }
+
+  // clear grid state
+  /**
+   *
+   */
+  function clearGridState() {
+    state.clearGridState();
+    $state.reload();
+  }
+
+  // column config
+  /**
+   *
+   */
+  function openColumnConfigModal() {
+    gridColumns.openConfigurationModal();
+  }
+
+  /**
+   *
+   * @param error
+   */
+  function handleException(error) {
+
+    // expose error to view
+    vm.exception = error;
+  }
+
+  /**
+   *
+   */
+  function toggleLoading() {
+    vm.loading = !vm.loading;
+  }
+
+  /**
+   *
+   */
+  function toggleInlineFilter() {
+    console.log('toggleInlineFilter');
+
+
+    vm.gridOptions.enableFiltering = !vm.gridOptions.enableFiltering;
+    vm.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
+  }
+
+  /** initial setting start */
+  startup();
+
 }

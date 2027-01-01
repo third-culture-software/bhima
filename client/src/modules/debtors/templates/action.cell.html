@@ -1,0 +1,19 @@
+<div class="ui-grid-cell-contents text-right" data-row-item="{{ row.entity.name }}" uib-dropdown dropdown-append-to-body>
+
+  <a href uib-dropdown-toggle>
+    <span data-method="action" translate>FORM.BUTTONS.ACTIONS</span>
+    <span class="caret"></span>
+  </a>
+
+  <ul class="dropdown-menu-right" bh-dropdown-menu-auto-dropup uib-dropdown-menu>
+    <li class="bh-dropdown-header">{{row.entity.name}}</li>
+    <li>
+      <a href
+        data-method="edit"
+        data-edit-metadata="{{ row.entity.name }}"
+        ui-sref="debtorGroups.update({uuid : row.entity.uuid})">
+        <i class="fa fa-edit"></i> <span translate>DEBTOR_GROUP.EDIT</span>
+      </a>
+    </li>
+  </ul>
+</div>
