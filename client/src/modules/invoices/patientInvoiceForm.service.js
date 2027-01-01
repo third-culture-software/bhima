@@ -98,7 +98,8 @@ function PatientInvoiceFormService(
   function setDefaultService() {
     const hasServices = angular.isDefined(this.services) && this.services.length;
 
-    if (hasServices) {
+    // the user may have selected a service before the list was downloaded: keep it.
+    if (hasServices && !this.details.service_uuid) {
       this.details.service_uuid = this.services[DEFAULT_SERVICE_IDX].uuid;
     }
   }
