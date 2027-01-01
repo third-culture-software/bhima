@@ -460,7 +460,7 @@ function find(options) {
 
   // default purchase date
   filters.period('period', 'date');
-  filters.dateFrom('custion_period_start', 'date');
+  filters.dateFrom('custom_period_start', 'date');
   filters.dateTo('custom_period_end', 'date');
   filters.equals('user_id');
   filters.equals('uuid');
@@ -789,7 +789,7 @@ function findDetailed(options) {
 
   // default purchase date
   filters.period('period', 'date');
-  filters.dateFrom('custion_period_start', 'date');
+  filters.dateFrom('custom_period_start', 'date');
   filters.dateTo('custom_period_end', 'date');
   filters.equals('user_id');
   filters.equals('uuid');
