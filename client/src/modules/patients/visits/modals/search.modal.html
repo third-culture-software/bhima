@@ -35,6 +35,33 @@
             <bh-clear on-clear="$ctrl.clear('is_pregnant')"></bh-clear>
           </bh-yes-no-radios>
 
+          <!-- currently admitted or discharged -->
+          <div>
+            <div class="radio-inline">
+              <label style="font-weight: 100;">
+                <input
+                  type="radio"
+                  name="is_open"
+                  id="is_open_yes"
+                  ng-value="1"
+                  ng-model="$ctrl.searchQueries.is_open">
+                <span translate>PATIENT_RECORDS.VISITS.CURRENTLY_ADMITTED</span>
+              </label>
+            </div>
+            <div class="radio-inline">
+              <label style="font-weight: 100;">
+                <input
+                  type="radio"
+                  name="is_open"
+                  id="is_open_no"
+                  ng-value="0"
+                  ng-model="$ctrl.searchQueries.is_open">
+                <span translate>PATIENT_RECORDS.VISITS.DISCHARGED</span>
+              </label>
+            </div>
+            <bh-clear on-clear="$ctrl.clear('is_open')"></bh-clear>
+          </div>
+
           <!-- hospitalized -->
           <div>
             <div class="radio-inline">

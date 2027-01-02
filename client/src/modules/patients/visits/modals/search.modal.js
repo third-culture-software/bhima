@@ -27,6 +27,7 @@ function AdmissionRegistryModalController(ModalInstance, filters, Store, util, P
     'display_name', 'hospital_no', 'reference', 'start_date', 'end_date',
     'ward_name', 'room_label', 'bed_label', 'hospitalized', 'service_uuid',
     'is_pregnant', 'inside_health_zone', 'is_refered', 'is_new_case',
+    'is_open',
   ];
 
   vm.filters = filters;

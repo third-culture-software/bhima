@@ -44,6 +44,7 @@ function GridFiltererService(
     { key : 'ward_uuid', label : 'WARD.TITLE' },
     { key : 'room_uuid', label : 'ROOM.TITLE' },
     { key : 'bed_id', label : 'BED.TITLE' },
+    { key : 'is_open', label : 'PATIENT_RECORDS.VISITS.CURRENTLY_ADMITTED', valueFilter : 'boolean' },
     { key : 'hospitalized', label : 'PATIENT_RECORDS.VISITS.HOSPITALISATION' },
     { key : 'service_uuid', label : 'FORM.LABELS.SERVICE' },
     { key : 'is_new_case', label : 'PATIENT_RECORDS.VISITS.CASE' },

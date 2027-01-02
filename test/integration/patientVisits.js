@@ -206,6 +206,13 @@ describe('test/integration/patientVisits Patient Visits (/patients/:uuid/visits)
       .catch(helpers.api.handler);
   });
 
+  it('GET /patients/visits?is_open=0 should find all closed patient visits', async () => {
+    const NUM_MATCHES = 2;
+    const res = await agent.get('/patients/visits').query({ is_open : 0 });
+    helpers.api.listed(res, NUM_MATCHES);
+    expect(res.body.every(visit => visit.is_open === 0 && visit.end_date)).to.equal(true);
+  });
+
   it('GET /patients/visits?is_pregnant=1 should find all pregnant patient visits', () => {
     const NUM_MATCHES = 1;
     const qs = { is_pregnant : 1 };
