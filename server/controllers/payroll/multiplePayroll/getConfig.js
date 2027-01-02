@@ -32,10 +32,7 @@ function getConfigurationData(payrollConfigurationId, params) {
     SELECT holiday.id, holiday.label, holiday.dateFrom, holiday.dateTo, holiday.percentage,
      BUID(holiday.employee_uuid) AS employee_uuid
     FROM holiday
-    WHERE ((DATE(holiday.dateFrom) >= DATE(?) AND DATE(holiday.dateTo) <= DATE(?)) OR
-      (DATE(holiday.dateFrom) >= DATE(?) AND DATE(holiday.dateFrom) <= DATE(?)) OR
-      (DATE(holiday.dateTo) >= DATE(?) AND DATE(holiday.dateTo) <= DATE(?))) AND
-      holiday.employee_uuid = ?
+    WHERE holiday.dateFrom <= DATE(?) AND holiday.dateTo >= DATE(?) AND holiday.employee_uuid = ?
   `;
 
   const getWeekEndConfig = `
@@ -56,14 +53,7 @@ function getConfigurationData(payrollConfigurationId, params) {
   return Promise.all([
     db.exec(sql, [payrollConfigurationId]),
     db.exec(getPeriodOffdays, [params.dateFrom, params.dateTo]),
-    db.exec(getEmployeeHoliday, [
-      params.dateFrom,
-      params.dateTo,
-      params.dateFrom,
-      params.dateTo,
-      params.dateFrom,
-      params.dateTo,
-      db.bid(params.employeeUuid)]),
+    db.exec(getEmployeeHoliday, [params.dateTo, params.dateFrom, db.bid(params.employeeUuid)]),
     db.exec(getWeekEndConfig, [payrollConfigurationId]),
     db.exec(getIprConfig, [payrollConfigurationId]),
   ]);
