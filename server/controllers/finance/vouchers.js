@@ -113,10 +113,13 @@ const REFERENCE_SQL = `
   )`;
 
 /**
- *
  * @param options
+ * @function getVoucherFilters
+ * @description
+ * Builds the filters shared by the list of vouchers and its totals, so that they always
+ * concern the same vouchers.  The queries must alias "voucher" as v and "uuid_map" as dm.
  */
-function find(options) {
+function getVoucherFilters(options) {
   db.convert(options, ['uuid', 'reference_uuid', 'entity_uuid', 'cash_uuid', 'invoice_uuid', 'stockReference']);
 
   const filters = new FilterParser(options, { tableAlias : 'v' });
@@ -125,21 +128,6 @@ function find(options) {
   if (options.type_ids) {
     typeIds = typeIds.concat(options.type_ids);
   }
-
-  const sql = `
-    SELECT
-      BUID(v.uuid) as uuid, v.date, v.project_id, v.currency_id, v.amount,
-      v.description, v.user_id, v.type_id, u.display_name, transaction_type.text,
-      dm.short_name AS reference, v.edited, BUID(v.reference_uuid) AS reference_uuid,
-      p.name AS project_name, v.reversed, v.created_at
-    FROM voucher v
-    JOIN project p ON p.id = v.project_id
-    JOIN user u ON u.id = v.user_id
-    LEFT JOIN uuid_map dm ON v.uuid = dm.uuid
-    LEFT JOIN transaction_type ON v.type_id = transaction_type.id
-  `;
-
-  delete options.detailed;
 
   filters.equals('uuid');
   filters.period('period', 'date');
@@ -192,6 +180,29 @@ function find(options) {
     filters.equals('reversed');
   }
 
+  return filters;
+}
+
+/**
+ *
+ * @param options
+ */
+function find(options) {
+  const filters = getVoucherFilters(options);
+
+  const sql = `
+    SELECT
+      BUID(v.uuid) as uuid, v.date, v.project_id, v.currency_id, v.amount,
+      v.description, v.user_id, v.type_id, u.display_name, transaction_type.text,
+      dm.short_name AS reference, v.edited, BUID(v.reference_uuid) AS reference_uuid,
+      p.name AS project_name, v.reversed, v.created_at
+    FROM voucher v
+    JOIN project p ON p.id = v.project_id
+    JOIN user u ON u.id = v.user_id
+    LEFT JOIN uuid_map dm ON v.uuid = dm.uuid
+    LEFT JOIN transaction_type ON v.type_id = transaction_type.id
+  `;
+
   // @TODO Support ordering query (reference support for limit)?
   filters.setOrder('ORDER BY v.date DESC, dm.short_name DESC');
 
@@ -206,15 +217,7 @@ function find(options) {
  * @param options
  */
 function totalAmountByCurrency(options) {
-  db.convert(options, ['uuid', 'reference_uuid', 'entity_uuid', 'cash_uuid', 'invoice_uuid']);
-
-  const filters = new FilterParser(options, { tableAlias : 'v' });
-
-  let typeIds = [];
-
-  if (options.type_ids) {
-    typeIds = typeIds.concat(options.type_ids);
-  }
+  const filters = getVoucherFilters(options);
 
   const sql = `
   SELECT c.id as currencyId, c.symbol as currencySymbol, SUM(v.amount) as totalAmount,
@@ -223,29 +226,6 @@ function totalAmountByCurrency(options) {
     JOIN uuid_map dm ON v.uuid = dm.uuid
     JOIN currency c ON v.currency_id = c.id
   `;
-
-  delete options.detailed;
-
-  filters.period('period', 'date');
-  filters.dateFrom('custom_period_start', 'date');
-  filters.dateTo('custom_period_end', 'date');
-  filters.equals('user_id');
-  filters.equals('edited');
-
-  filters.equals('reference', 'short_name', 'dm');
-
-  filters.fullText('description');
-
-  // @todo - could this be improved
-  filters.custom('entity_uuid', 'v.uuid IN (SELECT DISTINCT voucher_uuid FROM voucher_item WHERE entity_uuid = ?)');
-
-  filters.custom('type_ids', 'v.type_id IN (?)', [typeIds]);
-
-  // @todo - could this be improved
-  filters.custom('account_id', 'v.uuid IN (SELECT DISTINCT voucher_uuid FROM voucher_item WHERE account_id = ?)');
-
-  filters.custom('invoice_uuid', REFERENCE_SQL, [options.invoice_uuid, options.invoice_uuid]);
-  filters.custom('cash_uuid', REFERENCE_SQL, [options.cash_uuid, options.cash_uuid]);
 
   filters.setOrder('ORDER BY v.date DESC');
   filters.setGroup('GROUP BY c.id');
