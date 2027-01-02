@@ -93,6 +93,15 @@ describe('test/integration/stock/import The stock import API', () => {
       .catch(helpers.handler);
   });
 
+  it('POST /stock/import/ updates the stock status of the imported articles', async () => {
+    const res = await agent.get('/stock/inventories/depots').query(params);
+    expect(res).to.have.status(200);
+
+    const inventory = res.body.find(row => row.text === 'Abaisse langue en bois, 18*140mm, Boîte de 100 unités');
+    expect(inventory.quantity).to.equal(55400);
+    expect(inventory.cmms.quantity_in_stock).to.equal(55400);
+  });
+
   /**
    * test an upload of a bad csv file with missing required columns
    */

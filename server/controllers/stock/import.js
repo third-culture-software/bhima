@@ -11,6 +11,7 @@ const db = require('../../lib/db');
 const util = require('../../lib/util');
 const BadRequest = require('../../lib/errors/BadRequest');
 const Fiscal = require('../finance/fiscal');
+const core = require('./core');
 const getTranslationHelper = require('../../lib/helpers/translate');
 
 exports.downloadTemplate = downloadTemplate;
@@ -91,6 +92,19 @@ async function importStock(req, res) {
   }
 
   await transaction.execute();
+
+  // the inventories may have been created by the import, so look them up from the movements
+  const inventories = await db.exec(`
+    SELECT DISTINCT BUID(l.inventory_uuid) AS uuid
+    FROM stock_movement AS sm JOIN lot AS l ON l.uuid = sm.lot_uuid
+    WHERE sm.document_uuid = ?;
+  `, [documentUuid]);
+
+  // update the quantity in stock as needed
+  await core.updateQuantityInStockAfterMovement(
+    inventories.map(inventory => inventory.uuid), operationDate, req.body.depot_uuid,
+  );
+
   res.sendStatus(201);
 }
 

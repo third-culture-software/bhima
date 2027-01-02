@@ -27,6 +27,8 @@ const Fiscal = require('../finance/fiscal');
 const vouchers = require('../finance/vouchers');
 const depots = require('../inventory/depots');
 
+const { updateQuantityInStockAfterMovement } = core;
+
 // expose to the API
 exports.createStock = createStock;
 exports.createMovement = createMovement;
@@ -172,33 +174,6 @@ async function createStock(req, res) {
   await updateQuantityInStockAfterMovement(inventoryUuids, params.date, document.depot_uuid);
 
   res.status(201).json({ uuid : documentUuid });
-}
-
-/**
- * @param inventoryUuids
- * @param mvmtDate
- * @param depotUuid
- * @function updateQuantityInStockAfterMovement
- * @description
- * This function is called after each stock movement to ensure that the quantity in stock is updated in
- * the stock_movement_status table.  It takes in an array of inventory uuids, the date, and the depot's
- * identifier.  To reduce churn, it first filers out duplicate inventory uuids before calling the stored
- * procedure.
- */
-function updateQuantityInStockAfterMovement(inventoryUuids, mvmtDate, depotUuid) {
-  const txn = db.transaction();
-
-  // loop through the inventory uuids, queuing up them to rerun
-  inventoryUuids.forEach(uid => {
-    txn.addQuery(`CALL StageInventoryForAMC(?)`, [db.bid(uid)]);
-  });
-
-  txn.addQuery(`CALL ComputeStockStatusForStagedInventory(DATE(?), ?)`, [
-    new Date(mvmtDate),
-    db.bid(depotUuid),
-  ]);
-
-  return txn.execute();
 }
 
 /**
@@ -422,6 +397,11 @@ async function createInventoryAdjustment(req, res) {
 
   // reset all previous lots
   await trx.execute();
+
+  // update the quantity in stock as needed
+  await updateQuantityInStockAfterMovement(
+    lots.map(lot => lot.inventory_uuid), movement.date, movement.depot_uuid,
+  );
 
   if (isMobileSync === 1) {
     const uuids = lots.map(l => l.uuid).join(',');
