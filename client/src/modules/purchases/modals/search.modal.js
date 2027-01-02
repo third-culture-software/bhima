@@ -38,7 +38,7 @@ function SearchPurchaseOrderModalController(
   //       these are known when the filter service is defined
   const searchQueryOptions = [
     'reference', 'user_id', 'supplier_uuid', 'defaultPeriod', 'status_id',
-    'inventory_uuid',
+    'inventory_uuid', 'responsible', 'info_purchase_number', 'info_prf_number',
   ];
 
   // displayValues will be an id:displayValue pair

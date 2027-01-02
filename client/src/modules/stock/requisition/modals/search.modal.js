@@ -29,7 +29,7 @@ function SearchStockRequisitionModalController(data, util, Store, Instance, Peri
   vm.defaultQueries = {};
 
   const searchQueryOptions = [
-    'depot_uuid', 'date_from', 'date_to', 'user_id', 'status',
+    'depot_uuid', 'date_from', 'date_to', 'user_id', 'status', 'reference',
   ];
 
   const displayValues = {};

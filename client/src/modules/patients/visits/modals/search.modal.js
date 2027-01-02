@@ -25,7 +25,7 @@ function AdmissionRegistryModalController(ModalInstance, filters, Store, util, P
 
   const searchQueryOptions = [
     'display_name', 'hospital_no', 'reference', 'start_date', 'end_date',
-    'ward_name', 'room_label', 'bed_label', 'hospitalized', 'service_uuid',
+    'ward_uuid', 'room_uuid', 'bed_id', 'hospitalized', 'service_uuid',
     'is_pregnant', 'inside_health_zone', 'is_refered', 'is_new_case',
   ];
 
@@ -49,11 +49,21 @@ function AdmissionRegistryModalController(ModalInstance, filters, Store, util, P
   vm.clear = clear;
 
   vm.onSelectWard = ward => {
+    // the room and the bed belong to the previous ward
+    if (vm.searchQueries.ward_uuid !== ward.uuid) {
+      clear('room_uuid');
+      clear('bed_id');
+    }
+
     vm.searchQueries.ward_uuid = ward.uuid;
     displayValues.ward_uuid = ward.name;
   };
 
   vm.onSelectRoom = room => {
+    if (vm.searchQueries.room_uuid !== room.uuid) {
+      clear('bed_id');
+    }
+
     vm.searchQueries.room_uuid = room.uuid;
     displayValues.room_uuid = room.label;
   };

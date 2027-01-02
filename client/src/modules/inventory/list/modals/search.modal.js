@@ -24,7 +24,8 @@ function InventorySearchModalController(ModalInstance, filters, Inventory, Store
 
   const searchQueryOptions = [
     'code', 'group_uuid', 'consumable', 'text', 'locked',
-    'label', 'type_id', 'price', 'tags', 'updated_by',
+    'label', 'type_id', 'price', 'tags', 'updated_by', 'updated_at_from', 'updated_at_to',
+    'manufacturer_brand', 'manufacturer_model', 'is_asset', 'hidden',
   ];
 
   const changes = new Store({ identifier : 'key' });

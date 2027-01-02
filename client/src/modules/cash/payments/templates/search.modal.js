@@ -25,7 +25,7 @@ function SearchCashPaymentModalController(Instance, filters, Store, Periods, uti
   const changes = new Store({ identifier : 'key' });
 
   const searchQueryOptions = [
-    'is_caution', 'reference', 'cashbox_id', 'user_id', 'reference_patient',
+    'is_caution', 'reference', 'cashbox_id', 'user_id', 'patientReference',
     'currency_id', 'reversed', 'debtor_group_uuid', 'description', 'project_id',
   ];
 
