@@ -759,7 +759,7 @@ function find(options) {
   filters.equals('uuids', 'uuid', 'p', true);
 
   // filters for location
-  const originNameSql = `(originVillage.name LIKE ?) OR (originSector.name LIKE ?) OR (originProvince.name LIKE ?)`;
+  const originNameSql = `(originVillage.name LIKE ? OR originSector.name LIKE ? OR originProvince.name LIKE ?)`;
   const originNameParams = Array(3).fill(`%${options.originLocationLabel || ''}%`);
   filters.custom('originLocationLabel', originNameSql, originNameParams);
   // default registration date
