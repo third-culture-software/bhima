@@ -761,6 +761,8 @@ async function normalMovement(document, params, metadata) {
   parameters.entity_uuid = parameters.entity_uuid ? db.bid(parameters.entity_uuid) : null;
   parameters.invoice_uuid = parameters.invoice_uuid ? db.bid(parameters.invoice_uuid) : null;
 
+  const requisitionUuid = parameters.stock_requisition_uuid;
+
   parameters.lots.forEach((lot) => {
     // Ignore duplicated value which can come from mobile during sync
     // MySQL will ignore duplicated values from mobile in case they are
@@ -780,6 +782,7 @@ async function normalMovement(document, params, metadata) {
       user_id : document.user,
       invoice_uuid : parameters.invoice_uuid,
       period_id : parameters.period_id,
+      stock_requisition_uuid : requisitionUuid ? db.bid(requisitionUuid) : null,
     };
 
     // transaction - add movement
@@ -803,6 +806,11 @@ async function normalMovement(document, params, metadata) {
 
   // update the quantity in stock as needed
   await updateQuantityInStockAfterMovement(inventoryUuids, document.date, parameters.depot_uuid);
+
+  // update the requisition (a service can also be the requestor)
+  if (requisitionUuid) {
+    await requisition.updateStatus(requisitionUuid);
+  }
 
   return result;
 }
