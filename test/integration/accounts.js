@@ -120,12 +120,25 @@ describe('test/integration/accounts Accounts', () => {
         expect(res.body).to.not.be.empty;
         expect(res.body).to.have.all.keys('account_id', 'debit', 'credit', 'balance');
 
-        // FIXME(@jniles) - why is this out of balance?!
+        // the account has payments in both USD and FC: amounts are in the enterprise currency
         expect(res.body.debit).to.equal(115.13);
-        expect(res.body.credit).to.equal(125);
-        expect(res.body.balance).to.equal(75);
+        expect(res.body.credit).to.be.closeTo(0.1353, 0.0001);
+        expect(res.body.balance).to.be.closeTo(114.9947, 0.0001);
       })
       .catch(helpers.handler);
+  });
+
+  it('GET /accounts/:id/balance?journal=1 is the sum of all the journal rows of the account', async () => {
+    const { body : account } = await agent.get(`/accounts/${CHURCH_ACCOUNT_ID}/balance?journal=1`);
+    const { body : rows } = await agent.get('/journal')
+      .query({ account_id : CHURCH_ACCOUNT_ID, includeNonPosted : 1 });
+
+    expect(rows).to.have.length.above(1);
+
+    const sum = key => rows.reduce((total, row) => total + row[key], 0);
+    expect(account.debit).to.be.closeTo(sum('debit_equiv'), 0.0001);
+    expect(account.credit).to.be.closeTo(sum('credit_equiv'), 0.0001);
+    expect(account.balance).to.be.closeTo(sum('debit_equiv') - sum('credit_equiv'), 0.0001);
   });
 
   it('POST /accounts a adds an account', () => {

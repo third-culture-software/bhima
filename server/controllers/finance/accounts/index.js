@@ -187,8 +187,8 @@ async function detail(req, res) {
  * @param res
  * @function getBalance
  * @description
- * Returns the current balance of an account by query the entire freakin'
- * posting journal.
+ * Returns the current balance of an account, in the enterprise currency, by
+ * query the entire freakin' posting journal.
  * @todo - use period totals
  *
  * GET /accounts/:id/balance
@@ -202,23 +202,22 @@ async function getBalance(req, res) {
   if (req.query.journal === '1') {
     optional = `
       UNION ALL
-        SELECT pj.account_id, IFNULL(SUM(pj.debit), 0) AS debit,
-        IFNULL(SUM(pj.credit), 0) AS credit, IFNULL((pj.debit - pj.credit), 0) AS balance
-      FROM posting_journal AS pj
-      WHERE pj.account_id = ? GROUP BY pj.account_id
+        SELECT pj.account_id, pj.debit_equiv, pj.credit_equiv
+        FROM posting_journal AS pj
+        WHERE pj.account_id = ?
     `;
     params.push(id);
   }
 
+  // NOTE: an account can receive transactions in several currencies, so only the
+  // enterprise currency values can be summed together.
   const sql = `
-    SELECT t.account_id, IFNULL(SUM(t.debit), 0) AS debit, IFNULL(SUM(t.credit), 0) AS credit,
-      IFNULL(t.balance, 0) AS balance
+    SELECT t.account_id, SUM(t.debit_equiv) AS debit, SUM(t.credit_equiv) AS credit,
+      SUM(t.debit_equiv - t.credit_equiv) AS balance
     FROM (
-      SELECT gl.account_id, IFNULL(SUM(gl.debit), 0) AS debit,
-        IFNULL(SUM(gl.credit), 0) AS credit,
-        IFNULL((gl.debit - gl.credit), 0) AS balance
+      SELECT gl.account_id, gl.debit_equiv, gl.credit_equiv
       FROM general_ledger AS gl
-      WHERE gl.account_id = ? GROUP BY gl.account_id ${optional}
+      WHERE gl.account_id = ? ${optional}
     ) AS t GROUP BY t.account_id;
   `;
 
