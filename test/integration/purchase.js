@@ -357,6 +357,22 @@ describe('test/integration/purchases Purchases API', () => {
       return SendHTTPQuery(options, NUM_PURCHASE_ORDERS);
     });
 
+    ['/purchases', '/purchases/detailed'].forEach(url => {
+      it(`GET ${url} limits the purchase orders to a custom period`, async () => {
+        const start = moment().subtract(1500, 'days').format('YYYY-MM-DD');
+        const end = moment().subtract(1400, 'days').format('YYYY-MM-DD');
+
+        const res = await agent.get(url)
+          .query({ period : 'custom', custom_period_start : start, custom_period_end : end });
+        expect(res).to.have.status(200);
+        expect(res.body).to.have.length.above(0);
+
+        // only the fifth purchase order is in this period
+        const dates = res.body.map(row => moment(row.date).format('YYYY-MM-DD'));
+        expect([...new Set(dates)]).to.deep.equal([moment(datePurchaseFormat5).format('YYYY-MM-DD')]);
+      });
+    });
+
     it('GET /purchases/search?reference=PO.TPA.1  returns a single purchase order', () => {
       const options = { reference : 'PO.TPA.1' };
       return SendHTTPQuery(options, 1);
