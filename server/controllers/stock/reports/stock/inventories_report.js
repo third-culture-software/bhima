@@ -65,9 +65,6 @@ async function stockInventoriesReport(req, res) {
     'unit_cost'];
 
   rows.forEach(row => {
-    // Get the quantity out of CMMS
-    row.quantity = row.cmms.quantity_in_stock;
-
     // Purge unneeded fields from the row
     purgeKeys.forEach(key => {
       delete row[key];
