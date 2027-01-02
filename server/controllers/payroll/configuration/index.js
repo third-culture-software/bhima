@@ -295,11 +295,12 @@ async function updateEmployeesBasicIndice(payrollConfigurationId, dateTo) {
       yearsToIncrease = yearsOfSeniority - yearLastIncrementation;
     }
 
-    // ignore increases for this employee.
-    if (yearsToIncrease <= 0 || baseIndexGrowthRate <= 0) {
+    // ignore increases for this employee.  New employees always need their first index, even without an
+    // increase, otherwise they are left out of the payroll.
+    const hasIncrease = yearsToIncrease > 0 && baseIndexGrowthRate > 0;
+    if (employee.type === 'old' && !hasIncrease) {
       return;
     }
-
 
     // Here we increment the base index based on the number of years
     for (let i = 0; i < yearsToIncrease; i++) {
