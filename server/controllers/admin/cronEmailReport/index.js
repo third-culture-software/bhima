@@ -4,7 +4,7 @@
  */
 const debug = require('debug')('bhima:cron');
 const Cron = require('cron').CronJob;
-const pRetry = require('p-retry');
+const { default : pRetry } = require('p-retry');
 
 const { setTimeout } = require('node:timers/promises');
 
@@ -253,10 +253,10 @@ async function sendEmailReportDocument(record) {
 
     const session = await loadSession();
     const document = await fn(options, session);
-    const filename = replaceSlash(document.headers.filename);
+    const filename = replaceSlash(decodeURIComponent(document.headers.filename));
 
     const attachments = [
-      { filename, stream : document.report },
+      { filename, content : document.report },
     ];
 
     // template in the temporary variables
@@ -277,9 +277,8 @@ async function sendEmailReportDocument(record) {
 
     await pRetry(sendEmailToSubscribers, {
       retries : RETRY_COUNT,
-      onFailedAttempt : async (error) => {
-         
-        debug(`(${record.label}) Sending report failed with ${error.toString()}. Attempt ${error.attemptNumber} of ${RETRY_COUNT}.`);
+      onFailedAttempt : async ({ error, attemptNumber }) => {
+        debug(`(${record.label}) Sending report failed with ${error.toString()}. Attempt ${attemptNumber} of ${RETRY_COUNT}.`);
 
         // delay by 10 seconds
         await delay(10000);
