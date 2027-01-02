@@ -96,6 +96,39 @@ describe('test/server-unit/util', () => {
     });
   });
 
+  describe('#formatCsvToJson() with the files of a French Excel', () => {
+    const fs = require('node:fs');
+
+    const parse = (content) => {
+      const filePath = util.tempFilePath({ name : 'import.csv' });
+      fs.writeFileSync(filePath, content);
+      return util.formatCsvToJson(filePath);
+    };
+
+    const expected = [
+      { code : 'DORA', label : 'Paracetamol, 500mg', price : '12.5' },
+      { code : 'DQUI', label : 'Quinine', price : '3' },
+    ];
+
+    it('reads semicolons and decimals with a comma', async () => {
+      const rows = await parse('code;label;price\r\nDORA;Paracetamol, 500mg;12,5\r\nDQUI;Quinine;3\r\n');
+      assert.deepEqual(rows.map(row => ({ ...row })), expected);
+    });
+
+    it('reads tabs and decimals with a comma', async () => {
+      const rows = await parse('code\tlabel\tprice\r\nDORA\tParacetamol, 500mg\t12,5\r\nDQUI\tQuinine\t3\r\n');
+      assert.deepEqual(rows.map(row => ({ ...row })), expected);
+    });
+
+    it('still reads commas, with semicolons in the values', async () => {
+      const rows = await parse('code,label,price\nDORA,"Paracetamol, 500mg",12.5\nDQUI,"a; b; c; d",3\n');
+      assert.deepEqual(rows.map(row => ({ ...row })), [
+        expected[0],
+        { code : 'DQUI', label : 'a; b; c; d', price : '3' },
+      ]);
+    });
+  });
+
   it('#median() should return the median of an array', () => {
     // Odd number of entries
     const array1 = [1, 2, 1, 3, 4]; // Note non-sorted

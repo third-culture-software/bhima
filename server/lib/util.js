@@ -221,21 +221,49 @@ function renameObjectKeys(obj, newKeys) {
 }
 
 /**
+ * @function detectCsvDelimiter
+ * @description
+ * Excel writes CSV files with commas in English, but with semicolons in French, and its "text" files have tabs.
+ * Returns the delimiter that is the most used in the line of the headers.
+ * @param {string} content - the content of the CSV file
+ * @returns {string} the delimiter, a comma by default
+ */
+function detectCsvDelimiter(content) {
+  const [headers] = content.trimStart().split(/\r?\n/);
+
+  // ignore the delimiters that are part of a quoted header
+  const unquoted = headers.replace(/"[^"]*"/g, '');
+  const count = (delimiter) => unquoted.split(delimiter).length - 1;
+
+  return [',', ';', '\t'].reduce((best, delimiter) => (count(delimiter) > count(best) ? delimiter : best));
+}
+
+/**
  * @function formatCsvToJson
  * @description
- * Converts a csv file to a json
+ * Converts a csv file to a json.  The values can be separated by commas, semicolons or tabs.
  * @param {string} filePath - the path to the CSV file on disk
  * @returns {Promise} return a promise resolving in an array of row objects
  */
 async function formatCsvToJson(filePath) {
-  const content = fs.readFileSync(path.resolve(filePath));
+  const content = fs.readFileSync(path.resolve(filePath), 'utf8');
+  const delimiter = detectCsvDelimiter(content);
+
+  // when the comma is not the delimiter, it is used for the decimals: 12,5 => 12.5
+  const formatDecimal = (value, context) => {
+    const isDecimal = !context.header && /^-?\d+,\d+$/.test(value.trim());
+    return isDecimal ? value.replace(',', '.') : value;
+  };
 
   // columns: true uses the first row as headers and returns an array of
   // objects, matching csvtojson()'s default behaviour.
   const rows = parse(content, {
+    bom : true,
     columns : true,
+    delimiter,
     skip_empty_lines : true,
     trim : true,
+    cast : delimiter === ',' ? false : formatDecimal,
   });
 
   return rows;
