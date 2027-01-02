@@ -92,12 +92,12 @@ async function stockExpirationReport(req, res) {
 
     for (const lot of rows) {
       if (lot.expiration_date < today) {
-        lot.value = lot.mvt_quantity * lot.unit_cost;
+        lot.value = lot.quantity * lot.unit_cost;
         lot.statusKey = 'STOCK.EXPIRED';
         lot.classKey = 'bg-danger text-danger';
 
         totals.expired.value += lot.value;
-        totals.expired.quantity += lot.mvt_quantity;
+        totals.expired.quantity += lot.quantity;
       } else {
         lot.quantity_at_risk = lot.S_RISK_QUANTITY;
         lot.value = lot.quantity_at_risk * lot.unit_cost;
