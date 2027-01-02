@@ -59,4 +59,23 @@ describe('test/server-unit/numberToText', () => {
 
     assert.equal(convertedNumber, expected, `The converted number should be '${expected}' but got '${convertedNumber}'`);
   });
+
+  // ignores the number of spaces between words
+  const normalize = text => text.replace(/\s+/g, ' ').trim();
+
+  it(`reads the cents of an amount instead of rounding it to a whole number.`, () => {
+    assert.equal(normalize(convert(12.75, 'en', currencies.en.usd)), 'Twelve point Seventy-Five Dollars');
+    assert.equal(normalize(convert(12.75, 'fr', currencies.fr.usd)), 'Douze virgule Septante-Cinq Dollars');
+    assert.equal(normalize(convert(0.4, 'en', currencies.en.usd)), 'Zero point Four Dollars');
+  });
+
+  it(`does not read more than two decimals.`, () => {
+    assert.equal(normalize(convert(12.754, 'en', currencies.en.usd)), 'Twelve point Seventy-Five Dollars');
+    assert.equal(normalize(convert(12.999, 'en', currencies.en.usd)), 'Thirteen Dollars');
+  });
+
+  it(`makes a difference between 10.05 and 10.5.`, () => {
+    assert.equal(normalize(convert(10.05, 'en', currencies.en.usd)), 'Ten point Zero Five Dollars');
+    assert.equal(normalize(convert(10.5, 'en', currencies.en.usd)), 'Ten point Five Dollars');
+  });
 });
