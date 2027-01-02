@@ -477,8 +477,8 @@ INSERT IGNORE INTO indicator_type (id, text, translate_key) VALUES
 INSERT IGNORE INTO cron (label, value) VALUES
 ('CRON.DAILY', '0 1 * * *'),
 ('CRON.WEEKLY', '0 1 * * 0'),
-('CRON.MONTHLY', '0 1 30 * *'),
-('CRON.YEARLY', '0 1 31 12 *');
+('CRON.MONTHLY', '0 1 1 * *'),
+('CRON.YEARLY', '0 1 1 1 *');
 
 -- Survey Form Type
 INSERT IGNORE INTO survey_form_type (id, label, type, is_list) VALUES
