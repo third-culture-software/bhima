@@ -1592,8 +1592,8 @@ BEGIN
 
 
   -- copy all balances of non-income and non-expense accounts as the opening
-  -- balance of the next fiscal year.  Leaving off the closing account, since it
-  -- will be migrated from the closing period.
+  -- balance of the next fiscal year.  Leaving off the closing account, since its
+  -- balances were computed before the income/expense accounts were moved into it.
   INSERT INTO period_total
     (enterprise_id, fiscal_year_id, period_id, account_id, credit, debit)
   SELECT fyb.enterprise_id, nextFiscalYearId, nextPeriodZeroId, fyb.id,
@@ -1602,13 +1602,18 @@ BEGIN
   WHERE fyb.type_id NOT IN (incomeAccountType, expenseAccountType)
     AND fyb.id <> closingAccountId;
 
-  -- now bring over the closing account from the closing period
+  -- now bring over the closing account: its own balance of the whole fiscal year
+  -- (e.g. the results of the previous years) plus the result in the closing period
   INSERT INTO period_total
     (enterprise_id, fiscal_year_id, period_id, account_id, credit, debit)
-  SELECT enterprise_id, nextFiscalYearId, nextPeriodZeroId, account_id, credit, debit
-  FROM period_total
-  WHERE period_id = currentFiscalYearClosingPeriod
-    AND account_id = closingAccountId;
+  SELECT src.enterprise_id, nextFiscalYearId, nextPeriodZeroId, src.account_id, src.credit, src.debit
+  FROM (
+    SELECT pt.enterprise_id, pt.account_id, SUM(pt.credit) AS credit, SUM(pt.debit) AS debit
+    FROM period_total AS pt
+    WHERE pt.fiscal_year_id = fiscalYearId
+      AND pt.account_id = closingAccountId
+    GROUP BY pt.enterprise_id, pt.account_id
+  ) AS src;
 
   -- lock the fiscal year and associated periods
   UPDATE fiscal_year SET locked = 1 WHERE id = fiscalYearId;
