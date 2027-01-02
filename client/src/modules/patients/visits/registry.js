@@ -41,6 +41,13 @@ function AdmissionRegistryController(
   vm.openVisitModal = openVisitModal;
   vm.openPatientDischargeModal = openPatientDischargeModal;
 
+  // renders a 0/1 column of the grid as no/yes
+  const yesNoTemplate = `
+    <div class="ui-grid-cell-contents">
+      <span translate>{{ row.entity[col.field] ? 'FORM.LABELS.YES' : 'FORM.LABELS.NO' }}</span>
+    </div>
+  `;
+
   const patientCardTemplate = `
     <div class="ui-grid-cell-contents">
       <a ui-sref="patientRecord({ patientUuid : row.entity.patient_uuid })">{{row.entity.reference}}</a>
@@ -116,6 +123,25 @@ function AdmissionRegistryController(
     displayName : 'PATIENT_RECORDS.VISITS.ADMISSION_TYPE',
     headerCellFilter : 'translate',
     cellTemplate : '/modules/patients/visits/templates/type.cell.html',
+  }, {
+    field : 'start_diagnosis_label',
+    displayName : 'PATIENT_RECORDS.VISITS.ADMISSION_DIAGNOSIS',
+    headerCellFilter : 'translate',
+    visible : false,
+  }, {
+    field : 'is_refered',
+    displayName : 'PATIENT_RECORDS.VISITS.REFERED',
+    headerCellFilter : 'translate',
+    type : 'number',
+    cellTemplate : yesNoTemplate,
+    visible : false,
+  }, {
+    field : 'is_pregnant',
+    displayName : 'PATIENT_RECORDS.VISITS.PREGNANT',
+    headerCellFilter : 'translate',
+    type : 'number',
+    cellTemplate : yesNoTemplate,
+    visible : false,
   }, {
     name : 'actions',
     displayName : '',
