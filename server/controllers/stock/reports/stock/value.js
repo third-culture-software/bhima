@@ -61,7 +61,7 @@ async function reporting(_options, session) {
       FROM stock_movement AS sm
       JOIN lot AS l ON l.uuid = sm.lot_uuid
       JOIN inventory AS inv ON inv.uuid = l.inventory_uuid
-      WHERE sm.date <= DATE(?) AND sm.depot_uuid = ?
+      WHERE DATE(sm.date) <= DATE(?) AND sm.depot_uuid = ?
     ) AS aggr
     GROUP BY aggr.inventory_uuid
     ) AS sms
