@@ -1722,6 +1722,10 @@ is being reversed in the "reference_uuid" column of the "voucher" table.  This
 enables filters to look up the reversing entry later for any cash payment or
 invoice.
 
+The reversing voucher uses the currency of the original transaction.  The values
+in the enterprise currency are also copied from it: the exchange rate may have
+been changed since then, and the two transactions must cancel each other.
+
 Once the procedure has finished, the corresponding cash or invoice record will
 have the "reversed" column set to "1".
 */
@@ -1738,6 +1742,9 @@ BEGIN
   DECLARE v_kind          VARCHAR(10);
   DECLARE v_date          DATETIME;
   DECLARE v_project_id    SMALLINT;
+  DECLARE v_currency_id   TINYINT UNSIGNED;
+
+  DROP TEMPORARY TABLE IF EXISTS stage_reversed_transaction;
 
   -- consolidate the transactions
   SELECT src.kind, src.date, src.project_id
@@ -1760,11 +1767,20 @@ BEGIN
     SET v_date = NOW();
   END IF;
 
+  CREATE TEMPORARY TABLE stage_reversed_transaction AS
+    SELECT account_id, debit, credit, debit_equiv, credit_equiv, currency_id, reference_uuid, entity_uuid, cost_center_id
+    FROM posting_journal WHERE record_uuid = p_uuid
+    UNION ALL
+    SELECT account_id, debit, credit, debit_equiv, credit_equiv, currency_id, reference_uuid, entity_uuid, cost_center_id
+    FROM general_ledger WHERE record_uuid = p_uuid;
+
+  SELECT MAX(currency_id) INTO v_currency_id FROM stage_reversed_transaction;
+
   -- header; amount is filled in below once the items exist
   INSERT INTO voucher
     (uuid, date, project_id, currency_id, amount, description, user_id, type_id, reference_uuid)
   SELECT
-    p_voucher_uuid, v_date, v_project_id, e.currency_id, 0,
+    p_voucher_uuid, v_date, v_project_id, IFNULL(v_currency_id, e.currency_id), 0,
     CONCAT_WS(' ', '(CORRECTION)', p_description),
     p_user_id, v_reversal_type, p_uuid
   FROM project AS pr
@@ -1775,15 +1791,9 @@ BEGIN
   INSERT INTO voucher_item
     (uuid, account_id, debit, credit, voucher_uuid, document_uuid, entity_uuid, cost_center_id)
   SELECT
-    UUID_TO_BIN(UUID()), zz.account_id, zz.credit_equiv, zz.debit_equiv,
+    UUID_TO_BIN(UUID()), zz.account_id, zz.credit, zz.debit,
     p_voucher_uuid, zz.reference_uuid, zz.entity_uuid, zz.cost_center_id
-  FROM (
-    SELECT account_id, credit_equiv, debit_equiv, reference_uuid, entity_uuid, cost_center_id
-    FROM posting_journal WHERE record_uuid = p_uuid
-    UNION ALL
-    SELECT account_id, credit_equiv, debit_equiv, reference_uuid, entity_uuid, cost_center_id
-    FROM general_ledger WHERE record_uuid = p_uuid
-  ) AS zz;
+  FROM stage_reversed_transaction AS zz;
 
   -- debits and credits are equivalent, so summing either works
   UPDATE voucher
@@ -1803,6 +1813,18 @@ BEGIN
   END IF;
 
   CALL PostVoucher(p_voucher_uuid);
+
+  -- use the enterprise currency values of the original transaction
+  UPDATE posting_journal AS pj
+    JOIN (
+      SELECT account_id, debit, credit, MAX(debit_equiv) AS debit_equiv, MAX(credit_equiv) AS credit_equiv
+      FROM stage_reversed_transaction
+      GROUP BY account_id, debit, credit
+    ) AS zz ON pj.account_id = zz.account_id AND pj.debit = zz.credit AND pj.credit = zz.debit
+  SET pj.debit_equiv = zz.credit_equiv, pj.credit_equiv = zz.debit_equiv
+  WHERE pj.record_uuid = p_voucher_uuid;
+
+  DROP TEMPORARY TABLE stage_reversed_transaction;
 END $$
 
 /*
