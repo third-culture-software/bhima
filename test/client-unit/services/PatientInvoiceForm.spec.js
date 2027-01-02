@@ -155,6 +155,46 @@ describe('test/client-unit/services/PatientInvoiceForm', () => {
     expect(subsidyIds).to.have.members(mockSubsidyIds);
   });
 
+  it('#setPatient() applies the price list to the items added before it is downloaded', () => {
+    const [acetazolamide, doxycycline] = Mocks.inventories();
+    $document[0].getElementById = () => ({ focus : () => {} });
+
+    // the second item is not in the price list
+    form.setPatient(Mocks.patient());
+    const [item] = form.store.data;
+    item.inventory_uuid = acetazolamide.uuid;
+    form.configureItem(item);
+
+    const other = form.addItem();
+    other.inventory_uuid = doxycycline.uuid;
+    form.configureItem(other);
+
+    // the price list adds 100% to the price
+    expect(item.transaction_price).to.equal(0.89);
+    httpBackend.flush();
+    expect(item.transaction_price).to.equal(1.78);
+    expect(other.transaction_price).to.equal(0.02);
+
+    // a price list is only applied once
+    form.setPriceList(Mocks.priceList());
+    expect(item.transaction_price).to.equal(1.78);
+    $timeout.flush();
+  });
+
+  it('#setPriceList() keeps the prices changed by the user', () => {
+    const [acetazolamide] = Mocks.inventories();
+    $document[0].getElementById = () => ({ focus : () => {} });
+
+    const item = form.addItem();
+    item.inventory_uuid = acetazolamide.uuid;
+    form.configureItem(item);
+    item.transaction_price = 5;
+
+    form.setPriceList(Mocks.priceList());
+    expect(item.transaction_price).to.equal(5);
+    $timeout.flush();
+  });
+
   it('#addItem() adds a row to the store', () => {
     expect(form.store.data).to.have.length(0);
     form.addItem();

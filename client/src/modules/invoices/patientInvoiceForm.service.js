@@ -354,6 +354,17 @@ function PatientInvoiceFormService(
    */
   PatientInvoiceForm.prototype.setPriceList = function setPriceList(priceList) {
     this.prices.setData(priceList.items);
+
+    // the user may have added items before the price list was downloaded: apply it
+    // to them too, unless their price was changed by hand in the meantime.
+    this.store.data
+      .filter(item => item.inventory_uuid && !item._hasPriceList && item.transaction_price === item.inventory_price)
+      .forEach(item => {
+        const price = this.prices.get(item.inventory_uuid);
+        if (angular.isDefined(price)) {
+          item.applyPriceList(price);
+        }
+      });
   };
 
   /**
