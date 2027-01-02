@@ -108,6 +108,45 @@ describe('test/integration/fiscalYear Fiscal Year', () => {
       .catch(helpers.handler);
   });
 
+  it('the closing of a fiscal year is kept when a transaction of another year is unposted', async () => {
+    const INCOME_ACCOUNT_ID = 242; // 70111010 - Vente Médicaments en comprimés
+
+    const getBalance = async accountId => {
+      const res = await agent.get(`/accounts/${accountId}/balance/${YEAR_TO_CLOSE}`);
+      expect(res).to.have.status(200);
+      return res.body.balance;
+    };
+
+    // the income of 2016 has been moved into the closing account
+    expect(await getBalance(INCOME_ACCOUNT_ID)).to.equal(0);
+    expect(await getBalance(newFiscalYear.closing_account)).to.equal(-5.13);
+
+    const voucher = {
+      uuid : helpers.uuid(),
+      date : new Date('2022-05-15'),
+      currency_id : 2,
+      amount : 10,
+      description : 'A transaction of 2022',
+      type_id : 1,
+      items : [
+        { account_id : 190, debit : 10, credit : 0 },
+        { account_id : 187, debit : 0, credit : 10 },
+      ],
+    };
+
+    let res = await agent.post('/vouchers').send({ voucher });
+    helpers.api.created(res);
+    res = await agent.post('/journal/transactions').send({ transactions : [voucher.uuid] });
+    expect(res).to.have.status(201);
+    res = await agent.post('/journal/transactions/unpost').send({ recordUuids : [voucher.uuid] });
+    expect(res).to.have.status(201);
+    res = await agent.delete(`/transactions/${voucher.uuid}`);
+    expect(res).to.have.status(201);
+
+    expect(await getBalance(INCOME_ACCOUNT_ID)).to.equal(0);
+    expect(await getBalance(newFiscalYear.closing_account)).to.equal(-5.13);
+  });
+
   it('DELETE /fiscal/:id deletes a fiscal year', () => {
     return agent.delete(`/fiscal/${newFiscalYear.id}`)
       .then(res => {
