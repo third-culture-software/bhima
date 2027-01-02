@@ -180,7 +180,7 @@ function commitmentByEmployee(employees, rubrics, configuration, exchangeRates) 
 
     // Step 5: allocate pension funds if applicable
 
-    const pension = calculateEmployeePension(employee, rubrics, postingPensionFundTransactionType, options);
+    const pension = calculateEmployeePension(employee, rubricsForEmployee, postingPensionFundTransactionType, options);
     transactions.push(...pension);
   });
 

@@ -33,7 +33,7 @@ function calculateEmployeePension(employee, rubrics, txnTypeId, options = {}) {
 
   // get the grand total value.
   const totalPension = common.sumRubricValues(employeePension);
-  const descriptionPension = common.fmtI18nDescription(options.lang, 'PAYROLL_RUBRIC.PENSION_FUND_DESCRIPTION', {
+  const descriptionPension = common.fmtI18nDescription(options.lang, 'PAYROLL_RUBRIC.PENSION_DESCRIPTION', {
     ...options.sharedI18nProps,
     amount : util.roundDecimal(totalPension, DECIMAL_PRECISION),
   });
@@ -54,7 +54,7 @@ function calculateEmployeePension(employee, rubrics, txnTypeId, options = {}) {
   // add voucher items for each pension item
   const voucherItems = employeePension.flatMap(rubric => {
     const voucherItemDescription = common.fmtI18nDescription(options.lang,
-      'PAYROLL_RUBRIC.PENSION_FUND_ITEM_DESCRIPTION', {
+      'PAYROLL_RUBRIC.PENSION_ITEM_DESCRIPTION', {
         ...options.sharedI18nProps,
         amount : rubric.value,
         rubricLabel : rubric.label,

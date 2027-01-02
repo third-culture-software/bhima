@@ -169,7 +169,7 @@ function commitments(employees, rubrics, rubricsConfig, configuration,
     transactions,
     employeesBenefitsItem,
     employeesWithholdingItem,
-    pensionFundVoucherItems,
+    employeesPensionFundsItem,
   } = dataCommitment;
 
   // accumulates the total commitments for all employees.
@@ -288,7 +288,7 @@ function commitments(employees, rubrics, rubricsConfig, configuration,
     };
 
     pensionFunds.forEach(pensionFund => {
-      pensionFundVoucherItems.push([
+      employeesPensionFundsItem.push([
         db.uuid(),
         pensionFund.expense_account_id,
         util.roundDecimal(totalPensionFunds, 2),
@@ -355,7 +355,7 @@ function commitments(employees, rubrics, rubricsConfig, configuration,
         uuid, account_id, debit, credit, voucher_uuid, entity_uuid,
         description, cost_center_id
       ) VALUES ?`,
-      params : [pensionFundVoucherItems],
+      params : [employeesPensionFundsItem],
     }, {
       query : 'CALL PostVoucher(?);',
       params : [voucherPensionFunds.uuid],

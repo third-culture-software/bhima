@@ -68,7 +68,7 @@
     "TAX_DESCRIPTION": "Charges sur la remuneration de {{amount}} pour {{employee.displayname}} ({{employee.reference}}) pour la période de paiement {{paymentPeriod}}.",
     "TAX_ITEM_DESCRIPTION": "Charges sur la remuneration de {{amount}} pour {{employee.displayname}} ({{employee.reference}}) pour \"{{rubric.label}}\" pour la période de paiement {{paymentPeriod}}.",
     "BENEFITS_ITEM_DESCRIPTION": "Avantages salariaux de {{amount}} pour {{employee.displayname}} ({{employee.reference}}) pour \"{{rubric.label}}\" pour la période de paiement {{paymentPeriod}}.",
-    "PENSION_DESCRIPTION": "Payroll pension fund allocation of {{amount}} pour {{employee.displayname}} ({{employee.reference}}) pour la période de paiement {{paymentPeriod}}.",
+    "PENSION_DESCRIPTION": "Affectation de fonds de pension de {{amount}} pour {{employee.displayname}} ({{employee.reference}}) pour la période de paiement {{paymentPeriod}}.",
     "PENSION_ITEM_DESCRIPTION": "Affectation de fonds de pension {{amount}} pour {{employee.displayname}} ({{employee.reference}}) pour \"{{rubric.label}}\" pour la période de paiement {{paymentPeriod}}."
   },
   "PAYROLL_SETTINGS": {
