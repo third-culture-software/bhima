@@ -238,8 +238,8 @@ async function updateEmployeesBasicIndice(payrollConfigurationId, dateTo) {
   // the responsibility index linked to the function and date of hire
   const sqlFindOldEmployees = `
     WITH LatestStaffing AS (
-      SELECT employee_uuid, grade_indice, date AS lastDateIncrease,
-        ROW_NUMBER() OVER (PARTITION BY employee_uuid ORDER BY date DESC) as rn
+      SELECT employee_uuid, grade_indice, MAX(date) OVER (PARTITION BY employee_uuid) AS lastDateIncrease,
+        ROW_NUMBER() OVER (PARTITION BY employee_uuid ORDER BY created_at DESC, date DESC) as rn
       FROM staffing_indice
     )
     SELECT 
@@ -313,7 +313,8 @@ async function updateEmployeesBasicIndice(payrollConfigurationId, dateTo) {
       fonction_id : employee.fonction_id,
       grade_indice : util.roundDecimal(employee.value, 0),
       function_indice : employee.function_indice_value || 0,
-      date : new Date(),
+      // the increase covers the seniority up to the end of the period, not up to the day it is created.
+      date : dateTo,
     };
 
     transaction.addQuery('INSERT INTO staffing_indice SET ?', dataStaffingIndice);
